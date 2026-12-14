@@ -1,0 +1,38 @@
+# ---- 依赖 ----
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pnpm-store/
+
+# ---- 生成物（体积大，绝不入库）----
+output/
+tmp/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.png
+*.jpg
+*.jpeg
+!docs/**/*.png
+!docs/**/*.jpg
+
+# ---- 本地配置 / 密钥（入库即泄漏）----
+.env
+.env.*
+*.key
+*.pem
+config.local.*
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 日志 ----
+*.log
+logs/
