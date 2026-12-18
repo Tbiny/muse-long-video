@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "project_id": "morning-bakery-template",
+  "project_title": "清晨面包店 · 20 秒双段模板",
+  "clips": [
+    {
+      "clip_id": "c01",
+      "status": "pending",
+      "checks": {
+        "identity_face_hair": "pending",
+        "costume": "pending",
+        "environment": "pending",
+        "props": "pending",
+        "action_beats": "pending",
+        "start_state": "pending",
+        "end_state": "pending",
+        "no_sudden_appear_or_disappear": "pending"
+      },
+      "decision": "pending",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c02",
+      "status": "pending",
+      "checks": {
+        "identity_face_hair": "pending",
+        "costume": "pending",
+        "environment": "pending",
+        "props": "pending",
+        "action_beats": "pending",
+        "start_state": "pending",
+        "end_state": "pending",
+        "no_sudden_appear_or_disappear": "pending"
+      },
+      "decision": "pending",
+      "issues": [],
+      "notes": ""
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "c01->c02",
+      "from": "c01",
+      "to": "c02",
+      "mode": "eyeline_match",
+      "status": "pending",
+      "checks": {
+        "end_matches_next_start": "pending",
+        "character_presence": "pending",
+        "costume_identity": "pending",
+        "environment": "pending",
+        "props": "pending",
+        "motion_eyeline_direction": "pending",
+        "no_sudden_appear_or_disappear": "pending"
+      },
+      "decision": "pending",
+      "issues": [],
+      "notes": ""
+    }
+  ],
+  "final": {
+    "status": "pending",
+    "stitched_playback_checked": false,
+    "total_duration_checked": false,
+    "audio_continuity_checked": false,
+    "no_missing_or_duplicate_clip": false,
+    "notes": ""
+  },
+  "repair_history": []
+}

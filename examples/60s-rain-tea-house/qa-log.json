@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0",
+  "project_id": "rain-tea-house-60s",
+  "project_title": "雨夜茶铺 · 60 秒连续性短片",
+  "clips": [
+    {
+      "clip_id": "c01",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c02",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c03",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c04",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c05",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c06",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "c01->c02",
+      "from": "c01",
+      "to": "c02",
+      "mode": "eyeline_match",
+      "status": "pass",
+      "checks": {
+        "end_matches_next_start": "pass",
+        "character_presence": "pass",
+        "costume_identity": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "motion_eyeline_direction": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "id": "c02->c03",
+      "from": "c02",
+      "to": "c03",
+      "mode": "action_match",
+      "status": "pass",
+      "checks": {
+        "end_matches_next_start": "pass",
+        "character_presence": "pass",
+        "costume_identity": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "motion_eyeline_direction": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "id": "c03->c04",
+      "from": "c03",
+      "to": "c04",
+      "mode": "action_match",
+      "status": "pass",
+      "checks": {
+        "end_matches_next_start": "pass",
+        "character_presence": "pass",
+        "costume_identity": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "motion_eyeline_direction": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "id": "c04->c05",
+      "from": "c04",
+      "to": "c05",
+      "mode": "action_match",
+      "status": "pass",
+      "checks": {
+        "end_matches_next_start": "pass",
+        "character_presence": "pass",
+        "costume_identity": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "motion_eyeline_direction": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "id": "c05->c06",
+      "from": "c05",
+      "to": "c06",
+      "mode": "time_jump",
+      "status": "pass",
+      "checks": {
+        "end_matches_next_start": "pass",
+        "character_presence": "pass",
+        "costume_identity": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "motion_eyeline_direction": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    }
+  ],
+  "final": {
+    "status": "pass",
+    "stitched_playback_checked": true,
+    "total_duration_checked": true,
+    "audio_continuity_checked": true,
+    "no_missing_or_duplicate_clip": true,
+    "notes": "示例验收记录：按 qa-checklist.md 逐段与逐边界检查后填写，全部 pass 并 keep。（这是用于演示校验流程的示例数据，不代表对 MuseAI 实际生成画面的真实质检结论。）"
+  },
+  "repair_history": []
+}

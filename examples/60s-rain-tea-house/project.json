@@ -1,0 +1,736 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "rain-tea-house-60s",
+    "title": "雨夜茶铺 · 60 秒连续性短片",
+    "language": "zh-CN",
+    "logline": "雨夜老茶铺里，林夏独自擦盏候客；故人周屿撑红油纸伞推门而入，一封旧信与一张泛黄旧照让两人在热茶中重逢，雨停灯暖。",
+    "target_duration_sec": 60,
+    "clip_limit_sec": 10,
+    "aspect_ratio": "9:16"
+  },
+  "muse": {
+    "workflow_mode": "first_last_frame",
+    "capabilities": {
+      "text_to_video": true,
+      "first_frame": true,
+      "reference_image": true,
+      "first_last_frame": true,
+      "extend": false
+    },
+    "max_clip_sec": 10,
+    "prompt_char_budget": 2400,
+    "negative_char_budget": 180,
+    "aspect_ratios": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "notes": "本示例声明了一份由创作者填写的能力档案：支持文生视频、首帧、首尾帧与参考图，用于演示按能力模式生成提示词包；这不代表对 MuseAI 实际界面或参数名的断言。若你的界面只有纯文生视频，请把 workflow_mode 改为 text_only，并把 capabilities 中未确认的项改为 false 后重新编译。"
+  },
+  "series_bible": {
+    "continuity_rules": [
+      "同一实体同一措辞逐字复用：林夏、周屿、雨夜老茶铺、五件道具、画面风格、镜头语言与声音基调只使用 identity_block / costume_block 原文。",
+      "每段 end_state 逐字成为下一段 start_state，并在 handoff.next_start_state 中再次锁定；连续边界不允许改写同义句。",
+      "人物入画与退场必须有画面内原因：周屿在 c02 从左侧木门走入；周屿在 c06 拿起红油纸伞从左侧木门走入雨巷离开。",
+      "边界优先于单段炫技：上一段通过 QA 且与下一段接缝确认后，才生成下一段。",
+      "任何片段失败只重生成问题片段，并复检它两侧的边界。"
+    ],
+    "negative_constraints": [
+      "换脸、换发型、换服装、改变人物年龄或体型",
+      "新增未在人物列表中的人物，或人物突然出现、消失",
+      "改变老茶铺结构、纸灯笼颜色与暖黄青灰色调",
+      "道具变形、位移或凭空出现、消失",
+      "画面字幕、水印、台标、边框",
+      "画面闪烁、肢体畸形、多余手指"
+    ],
+    "identity_anchors": {
+      "style": {
+        "display_name": "雨夜写实电影感",
+        "identity_block": "画面风格：写实电影感，35mm 胶片颗粒，暖黄与青灰对比色调，浅景深，竖屏 9:16 构图。",
+        "lock_fields": {
+          "look": "写实电影感，自然肤色与真实材质",
+          "palette": "暖黄、原木棕、青灰",
+          "film_texture": "35mm 细颗粒，浅景深"
+        }
+      },
+      "camera": {
+        "display_name": "稳定轴线镜头语法",
+        "identity_block": "镜头语言：中景与近景为主，平视机位，固定机位带轻微手持呼吸感，林夏居画面右侧、周屿居画面左侧，不越轴。",
+        "lock_fields": {
+          "grammar": "中景与近景，平视，不越轴，林夏居右、周屿居左",
+          "lens": "35mm 等效定焦",
+          "movement": "固定机位带轻微手持呼吸感，结尾缓慢后拉"
+        }
+      },
+      "sound": {
+        "display_name": "雨夜茶铺声场",
+        "identity_block": "声音基调：持续细密雨声、屋檐滴水与木门风铃轻响，低沉大提琴环境音，无对白。",
+        "lock_fields": {
+          "ambience": "持续细密雨声与屋檐滴水",
+          "music": "低沉大提琴环境音",
+          "sfx": "茶盏轻碰、木门风铃与斟茶声"
+        }
+      },
+      "characters": {
+        "lin": {
+          "display_name": "林夏",
+          "identity_block": "林夏：26岁东亚女性，鹅蛋脸，杏眼，齐肩黑色直发中分，左耳一颗小痣，神情沉静。",
+          "costume_block": "林夏服装：月白色立领棉麻盘扣上衣，袖口挽起两折，深青色棉布长裙，米色布围裙。",
+          "lock_fields": {
+            "face_shape": "鹅蛋脸、杏眼、左耳一颗小痣",
+            "hairstyle": "齐肩黑色直发，中分",
+            "clothing": "月白立领盘扣棉麻上衣、袖口挽起两折、深青棉布长裙、米色布围裙",
+            "voice": "低沉柔和的女中音"
+          }
+        },
+        "zhou": {
+          "display_name": "周屿",
+          "identity_block": "周屿：29岁东亚男性，国字脸，浓眉，短寸黑发，右眉尾一道细疤，下颌浅青胡茬，肩背宽阔。",
+          "costume_block": "周屿服装：深灰色连帽粗呢外套，藏青色高领毛衣，黑色长裤，肩背棕色帆布邮差包。",
+          "lock_fields": {
+            "face_shape": "国字脸、浓眉、右眉尾一道细疤、下颌浅青胡茬",
+            "hairstyle": "短寸黑发",
+            "clothing": "深灰连帽粗呢外套、藏青高领毛衣、黑色长裤、棕色帆布邮差包",
+            "voice": "略带沙哑的男低音"
+          }
+        }
+      },
+      "environments": {
+        "tea_house": {
+          "display_name": "雨夜老茶铺",
+          "identity_block": "雨夜老茶铺：临街木质门面，门口挂两盏暖黄纸灯笼，室内原木长桌与青砖地，窗外细雨沿玻璃滑落，暖黄灯光与青灰雨夜对比。",
+          "lock_fields": {
+            "location": "临街老茶铺室内，左侧为木质门口与门边木桶，中央为原木长桌",
+            "lighting": "暖黄纸灯笼与台灯主光，窗外青灰雨光",
+            "palette": "暖黄、原木棕、青灰",
+            "weather": "夜雨，细雨沿玻璃滑落，第五段起因时间流逝雨势转小",
+            "ambience": "持续雨声与木门风铃轻响"
+          }
+        }
+      },
+      "props": {
+        "white_cup": {
+          "display_name": "白瓷茶盏",
+          "identity_block": "白瓷茶盏：白瓷薄胎，杯沿一圈细青线，杯身素白无纹，杯口朝上。",
+          "lock_fields": {
+            "appearance": "白瓷薄胎，杯沿细青线，杯身素白无纹",
+            "material": "白瓷",
+            "scale": "口径约 7 厘米"
+          }
+        },
+        "purple_clay_pot": {
+          "display_name": "紫砂茶壶",
+          "identity_block": "紫砂茶壶：暗紫红色圆腹紫砂壶，壶嘴短直朝左，壶盖带小圆钮，壶把在右。",
+          "lock_fields": {
+            "appearance": "暗紫红圆腹，壶嘴短直朝左，小圆钮壶盖，壶把在右",
+            "material": "紫砂陶",
+            "scale": "壶高约 12 厘米"
+          }
+        },
+        "red_umbrella": {
+          "display_name": "红油纸伞",
+          "identity_block": "红油纸伞：正红色油纸伞面，竹制伞骨，棕色木伞柄，伞面挂着细密雨珠。",
+          "lock_fields": {
+            "appearance": "正红油纸伞面，竹制伞骨，棕色木伞柄",
+            "material": "油纸、竹骨、木柄",
+            "scale": "收拢长约 80 厘米"
+          }
+        },
+        "old_envelope": {
+          "display_name": "牛皮纸旧信封",
+          "identity_block": "牛皮纸旧信封：黄褐色牛皮纸信封，封口用白色棉线绕扣，右下角有一行淡蓝墨水小字。",
+          "lock_fields": {
+            "appearance": "黄褐牛皮纸，白色棉线绕扣封口，右下角淡蓝墨水字迹",
+            "material": "牛皮纸、棉线",
+            "scale": "约 A5 大小"
+          }
+        },
+        "old_photo": {
+          "display_name": "泛黄旧照片",
+          "identity_block": "泛黄旧照片：三寸黑白旧照，边缘轻微卷曲，画面是一对年轻男女并肩站在老茶铺门前。",
+          "lock_fields": {
+            "appearance": "三寸黑白照，边缘微卷，一对年轻男女站在老茶铺门前",
+            "material": "旧相纸",
+            "scale": "约 6 厘米宽"
+          }
+        }
+      }
+    }
+  },
+  "clips": [
+    {
+      "id": "c01",
+      "index": 1,
+      "title": "雨夜候客",
+      "duration_sec": 10,
+      "environment": "tea_house",
+      "characters": [
+        {
+          "ref": "lin",
+          "presence": "continuing",
+          "continuity_from": "opening",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "开场已在画内：林夏坐在原木长桌右侧，双手捧着白瓷茶盏。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时林夏仍坐在原位，双手停在白瓷茶盏旁，抬头望向画面左侧门口。"
+          },
+          "state_start": "坐在长桌右侧，双手捧着白瓷茶盏。",
+          "state_end": "坐在长桌右侧，双手停在白瓷茶盏旁，抬头望向画面左侧门口。"
+        }
+      ],
+      "props": [
+        {
+          "ref": "white_cup",
+          "state": "由林夏双手捧持，随后轻放回长桌右侧桌面，杯口朝上。",
+          "state_start": "由林夏双手捧持，杯口朝上。",
+          "state_end": "轻放在长桌右侧桌面，杯口朝上。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "purple_clay_pot",
+          "state": "放在原木长桌中央偏后，壶嘴朝左，全程未动。",
+          "state_start": "放在原木长桌中央偏后，壶嘴朝左，全程未动。",
+          "state_end": "放在原木长桌中央偏后，壶嘴朝左，全程未动。",
+          "at_start": true,
+          "at_end": true
+        }
+      ],
+      "action_beats": [
+        "林夏坐在长桌右侧，双手捧着白瓷茶盏，用指腹沿杯沿轻转一圈；",
+        "她将白瓷茶盏轻轻放回桌面，杯底与木桌发出轻响；",
+        "画面左侧木门传来风铃与敲门声，她停住手抬头望向画面左侧门口。"
+      ],
+      "camera": {
+        "shot_size": "中景",
+        "angle": "平视",
+        "movement": "固定机位带轻微手持呼吸感"
+      },
+      "sound": "持续雨声、茶盏轻放声，结尾木门风铃与敲门声。",
+      "start_state": "雨夜老茶铺内，林夏坐在原木长桌右侧，双手捧着白瓷茶盏，暖黄灯光从左侧照亮她的侧脸，紫砂茶壶在桌面中央偏后，窗外细雨。",
+      "end_state": "林夏坐在原木长桌右侧，双手停在刚放回桌面的白瓷茶盏旁，抬头望向画面左侧门口，紫砂茶壶在桌面中央偏后，窗外细雨。",
+      "handoff": {
+        "to": "c02",
+        "mode": "eyeline_match",
+        "carry_over": "林夏抬头望向画面左侧门口，视线落点锁定木门；白瓷茶盏在桌面右侧，紫砂茶壶在桌面中央偏后。",
+        "motion_vector": "林夏视线朝画面左侧；下一段木门位于画面左侧，周屿由画面左侧推门向右入画。",
+        "next_start_state": "林夏坐在原木长桌右侧，双手停在刚放回桌面的白瓷茶盏旁，抬头望向画面左侧门口，紫砂茶壶在桌面中央偏后，窗外细雨。"
+      },
+      "negative": [
+        "不要出现第二个人物",
+        "白瓷茶盏不得变成玻璃杯"
+      ],
+      "notes": "开场建立人物、空间与视线方向，为 c02 的入画做铺垫。"
+    },
+    {
+      "id": "c02",
+      "index": 2,
+      "title": "来客入画",
+      "duration_sec": 10,
+      "environment": "tea_house",
+      "characters": [
+        {
+          "ref": "lin",
+          "presence": "continuing",
+          "continuity_from": "c01",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c01 结束画面：林夏坐在长桌右侧，双手停在白瓷茶盏旁，抬头望向画面左侧门口。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时林夏仍坐在长桌右侧，抬头与周屿对视。"
+          },
+          "state_start": "坐在长桌右侧，双手停在白瓷茶盏旁，望向门口。",
+          "state_end": "坐在长桌右侧，抬头与周屿对视，白瓷茶盏在面前。"
+        },
+        {
+          "ref": "zhou",
+          "presence": "entering",
+          "continuity_from": "new",
+          "entrance": {
+            "type": "walks_in",
+            "note": "画面左侧木门被推开，周屿右手握着收拢的红油纸伞，由画面左侧推门走入并走向长桌左侧，入画过程全程可见。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "周屿走到长桌左侧站定，仍在画内，与林夏对视。"
+          },
+          "state_start": "画面左侧木门外推门入画，右手握收拢的红油纸伞。",
+          "state_end": "站在长桌左侧，双手空着，与林夏对视。"
+        }
+      ],
+      "props": [
+        {
+          "ref": "white_cup",
+          "state": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "state_start": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "state_end": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "purple_clay_pot",
+          "state": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "state_start": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "state_end": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "red_umbrella",
+          "state": "周屿入画时右手握持，收拢后靠在门边木桶旁，伞柄朝外。",
+          "state_start": "尚未入画：仍在画面左侧木门外，由周屿右手握持，收拢，伞尖滴着雨珠。",
+          "state_end": "收拢后靠在门边木桶旁，伞柄朝外。",
+          "at_start": false,
+          "at_end": true
+        }
+      ],
+      "action_beats": [
+        "画面左侧木门被由外向内推开，风铃轻响，周屿右手握着收拢的红油纸伞侧身入画；",
+        "周屿在门边木桶旁停半步，把红油纸伞靠在木桶边，伞尖滴着雨珠；",
+        "周屿由画面左侧走向长桌左侧站定，林夏抬头与他对视，白瓷茶盏仍在桌面右侧。"
+      ],
+      "camera": {
+        "shot_size": "中景",
+        "angle": "平视",
+        "movement": "固定机位带轻微手持呼吸感，周屿入画后镜头轻微向右跟摇"
+      },
+      "sound": "门轴轻响、风铃一声、雨声持续，伞尖滴水声。",
+      "start_state": "林夏坐在原木长桌右侧，双手停在刚放回桌面的白瓷茶盏旁，抬头望向画面左侧门口，紫砂茶壶在桌面中央偏后，窗外细雨。",
+      "end_state": "林夏坐在原木长桌右侧抬头与周屿对视，周屿站在长桌左侧双手空着，红油纸伞靠在门边木桶旁，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，窗外细雨。",
+      "handoff": {
+        "to": "c03",
+        "mode": "action_match",
+        "carry_over": "周屿站在长桌左侧、位于木椅前方，双手空着准备落座；林夏在右侧注视他；红油纸伞已靠在门边木桶旁。",
+        "motion_vector": "周屿身体向下沉坐向木椅；镜头保持轴线，林夏在右、周屿在左。",
+        "next_start_state": "林夏坐在原木长桌右侧抬头与周屿对视，周屿站在长桌左侧双手空着，红油纸伞靠在门边木桶旁，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，窗外细雨。"
+      },
+      "negative": [
+        "不要出现第三个人物",
+        "木门不得变成玻璃门"
+      ],
+      "notes": "周屿首次出场，用画面左侧木门入画交代来源，避免突然出现。"
+    },
+    {
+      "id": "c03",
+      "index": 3,
+      "title": "落座与旧信",
+      "duration_sec": 10,
+      "environment": "tea_house",
+      "characters": [
+        {
+          "ref": "lin",
+          "presence": "continuing",
+          "continuity_from": "c02",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c02 结束画面：林夏坐在长桌右侧，抬头注视站在长桌左侧的周屿。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时林夏坐在长桌右侧，右手悬在信封封口上方。"
+          },
+          "state_start": "坐在长桌右侧，抬头注视周屿。",
+          "state_end": "坐在长桌右侧，低头看信封，右手悬在封口上方。"
+        },
+        {
+          "ref": "zhou",
+          "presence": "continuing",
+          "continuity_from": "c02",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c02 结束画面：周屿站在长桌左侧、位于木椅前方，双手空着。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时周屿坐在长桌左侧，双手放在桌面。"
+          },
+          "state_start": "站在长桌左侧、位于木椅前方，双手空着。",
+          "state_end": "坐在长桌左侧木椅上，双手放在桌面。"
+        }
+      ],
+      "props": [
+        {
+          "ref": "white_cup",
+          "state": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "state_start": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "state_end": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "purple_clay_pot",
+          "state": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "state_start": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "state_end": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "red_umbrella",
+          "state": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "state_start": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "state_end": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "old_envelope",
+          "state": "周屿从棕色帆布邮差包中取出，双手平推到长桌中央、白瓷茶盏左侧，封口朝上。",
+          "state_start": "尚未入画：仍在周屿的棕色帆布邮差包中，尚未取出。",
+          "state_end": "由周屿双手平推到长桌中央、白瓷茶盏左侧，封口朝上。",
+          "at_start": false,
+          "at_end": true
+        }
+      ],
+      "action_beats": [
+        "周屿在长桌左侧拉开木椅坐下，椅脚与青砖地轻响；",
+        "周屿从棕色帆布邮差包取出牛皮纸旧信封，双手平推到长桌中央，停在白瓷茶盏左侧；",
+        "林夏低头看向牛皮纸旧信封，右手停在信封封口上方，没有立刻拿起。"
+      ],
+      "camera": {
+        "shot_size": "中近景",
+        "angle": "平视",
+        "movement": "固定机位带轻微手持呼吸感，焦点随信封从周屿移到林夏"
+      },
+      "sound": "木椅轻响、信封擦过桌面的沙沙声，雨声持续。",
+      "start_state": "林夏坐在原木长桌右侧抬头与周屿对视，周屿站在长桌左侧双手空着，红油纸伞靠在门边木桶旁，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，窗外细雨。",
+      "end_state": "林夏坐在原木长桌右侧，右手悬在牛皮纸旧信封封口上方低头凝视，周屿坐在长桌左侧双手放在桌面，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，红油纸伞靠在门边木桶旁，窗外细雨。",
+      "handoff": {
+        "to": "c04",
+        "mode": "action_match",
+        "carry_over": "林夏右手悬在长桌中央旧信封封口上方，周屿坐在左侧双手放在桌面等待。",
+        "motion_vector": "林夏右手向下捏住封口并沿封口线向右撕开；林夏保持在画面右侧，周屿保持在画面左侧。",
+        "next_start_state": "林夏坐在原木长桌右侧，右手悬在牛皮纸旧信封封口上方低头凝视，周屿坐在长桌左侧双手放在桌面，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，红油纸伞靠在门边木桶旁，窗外细雨。"
+      },
+      "negative": [
+        "旧信封不得提前拆开",
+        "周屿不得站起或离开座位"
+      ],
+      "notes": "落座与推信封都给出画面内动作原因。"
+    },
+    {
+      "id": "c04",
+      "index": 4,
+      "title": "信里的旧照片",
+      "duration_sec": 10,
+      "environment": "tea_house",
+      "characters": [
+        {
+          "ref": "lin",
+          "presence": "continuing",
+          "continuity_from": "c03",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c03 结束画面：林夏坐在长桌右侧，右手悬在旧信封封口上方，低头凝视。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时林夏坐在长桌右侧，双手捏着旧照片举在胸前，眼眶微红。"
+          },
+          "state_start": "坐在长桌右侧，右手悬在信封封口上方，低头凝视。",
+          "state_end": "坐在长桌右侧，双手捏着旧照片举在胸前，抬眼看向周屿，眼眶微红。"
+        },
+        {
+          "ref": "zhou",
+          "presence": "continuing",
+          "continuity_from": "c03",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c03 结束画面：周屿坐在长桌左侧，双手放在桌面。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时周屿坐在长桌左侧，刚轻轻点完头，双手仍在桌面。"
+          },
+          "state_start": "坐在长桌左侧，双手放在桌面。",
+          "state_end": "坐在长桌左侧，双手放在桌面，轻轻点头后注视林夏。"
+        }
+      ],
+      "props": [
+        {
+          "ref": "white_cup",
+          "state": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "state_start": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "state_end": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "purple_clay_pot",
+          "state": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "state_start": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "state_end": "在长桌中央偏后，壶嘴朝左，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "red_umbrella",
+          "state": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "state_start": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "state_end": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "old_envelope",
+          "state": "林夏右手捏住封口沿封口线向右撕开，随后旧信封平放在长桌中央，封口已拆开。",
+          "state_start": "平放在长桌中央、白瓷茶盏左侧，封口朝上，白色棉线绕扣完好未拆开。",
+          "state_end": "平放在长桌中央，封口已拆开。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "old_photo",
+          "state": "林夏从旧信封中抽出，双手捏住两角举在胸前，画面朝向林夏。",
+          "state_start": "尚未入画：仍在旧信封内，尚未抽出。",
+          "state_end": "由林夏双手捏住两角举在胸前，画面朝向林夏。",
+          "at_start": false,
+          "at_end": true
+        }
+      ],
+      "action_beats": [
+        "林夏右手捏住牛皮纸旧信封封口，沿封口线向右慢慢撕开；",
+        "她从信封中抽出一张泛黄旧照片，双手捏住两角举到胸前；",
+        "林夏抬眼看向长桌左侧的周屿，眼眶微红，周屿轻轻点头。"
+      ],
+      "camera": {
+        "shot_size": "近景",
+        "angle": "平视",
+        "movement": "固定机位带轻微手持呼吸感，焦点在信封与照片之间"
+      },
+      "sound": "信封纸撕开的轻响、照片抽出时的纸声，雨声持续，大提琴环境音略抬。",
+      "start_state": "林夏坐在原木长桌右侧，右手悬在牛皮纸旧信封封口上方低头凝视，周屿坐在长桌左侧双手放在桌面，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，红油纸伞靠在门边木桶旁，窗外细雨。",
+      "end_state": "林夏坐在原木长桌右侧，双手捏着泛黄旧照片举在胸前，抬眼望向长桌左侧的周屿，眼眶微红；周屿坐在长桌左侧轻轻点头；旧信封平放在长桌中央，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，红油纸伞靠在门边木桶旁，窗外细雨。",
+      "handoff": {
+        "to": "c05",
+        "mode": "action_match",
+        "carry_over": "林夏双手捏着泛黄旧照片停在胸前，目光落在周屿脸上；周屿刚点完头，双手放在桌面。",
+        "motion_vector": "林夏双手把旧照片向下轻放到桌面右侧，随后周屿右手伸向桌面中央偏后的紫砂茶壶；轴线保持林夏右、周屿左。",
+        "next_start_state": "林夏坐在原木长桌右侧，双手捏着泛黄旧照片举在胸前，抬眼望向长桌左侧的周屿，眼眶微红；周屿坐在长桌左侧轻轻点头；旧信封平放在长桌中央，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，红油纸伞靠在门边木桶旁，窗外细雨。"
+      },
+      "negative": [
+        "旧照片不得变成彩色",
+        "信封上的淡蓝墨水字迹不要放大成标语"
+      ],
+      "notes": "本段也是修复示例的边界漂移发生处：生成 c04 时必须逐字带入 c03 结束状态，不能跳过撕信直接举照片。"
+    },
+    {
+      "id": "c05",
+      "index": 5,
+      "title": "一盏热茶",
+      "duration_sec": 10,
+      "environment": "tea_house",
+      "characters": [
+        {
+          "ref": "lin",
+          "presence": "continuing",
+          "continuity_from": "c04",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c04 结束画面：林夏坐在长桌右侧，双手捏着旧照片举在胸前，眼眶微红。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时林夏坐在长桌右侧，双手捧着冒热气的白瓷茶盏微笑。"
+          },
+          "state_start": "坐在长桌右侧，双手捏着旧照片举在胸前，眼眶微红。",
+          "state_end": "坐在长桌右侧，双手捧着冒热气的白瓷茶盏，嘴角带笑。"
+        },
+        {
+          "ref": "zhou",
+          "presence": "continuing",
+          "continuity_from": "c04",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c04 结束画面：周屿坐在长桌左侧，刚点完头，双手放在桌面。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时周屿坐在长桌左侧微笑，双手刚放下紫砂茶壶。"
+          },
+          "state_start": "坐在长桌左侧，双手放在桌面，刚点完头。",
+          "state_end": "坐在长桌左侧微笑，双手刚把紫砂茶壶放回桌面中央偏后。"
+        }
+      ],
+      "props": [
+        {
+          "ref": "white_cup",
+          "state": "在长桌右侧林夏面前被续上热茶，随后由林夏双手捧起，杯口朝上，热气升起。",
+          "state_start": "在长桌右侧林夏面前，杯口朝上，位置不变。",
+          "state_end": "由林夏双手捧起，杯口朝上，热气升起。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "purple_clay_pot",
+          "state": "在桌面中央偏后，由周屿右手提起斟茶后放回原位，壶嘴朝左。",
+          "state_start": "在桌面中央偏后，壶嘴朝左，位置不变。",
+          "state_end": "由周屿右手放回桌面中央偏后，壶嘴朝左。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "red_umbrella",
+          "state": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "state_start": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "state_end": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "old_envelope",
+          "state": "平放在长桌中央，封口已拆开，位置不变。",
+          "state_start": "平放在长桌中央，封口已拆开，位置不变。",
+          "state_end": "平放在长桌中央，封口已拆开，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "old_photo",
+          "state": "由林夏双手放到长桌右侧桌面平放，边缘微卷，画面朝上。",
+          "state_start": "由林夏双手捏住两角举在胸前，画面朝向林夏。",
+          "state_end": "平放在长桌右侧桌面，边缘微卷，画面朝上。",
+          "at_start": true,
+          "at_end": true
+        }
+      ],
+      "action_beats": [
+        "林夏双手把泛黄旧照片轻放到长桌右侧桌面，泛黄旧照片平躺；",
+        "周屿伸手提起桌面中央偏后的紫砂茶壶，为林夏面前的白瓷茶盏缓缓续上热茶，白色热气升起；",
+        "林夏双手捧起白瓷茶盏露出笑意，周屿把紫砂茶壶放回桌面中央偏后也笑了，窗外雨势转小。"
+      ],
+      "camera": {
+        "shot_size": "中近景",
+        "angle": "平视",
+        "movement": "固定机位带轻微手持呼吸感，随热气微微上移"
+      },
+      "sound": "斟茶的水声、茶盏轻碰声，雨声渐弱，大提琴环境音转暖。",
+      "start_state": "林夏坐在原木长桌右侧，双手捏着泛黄旧照片举在胸前，抬眼望向长桌左侧的周屿，眼眶微红；周屿坐在长桌左侧轻轻点头；旧信封平放在长桌中央，白瓷茶盏在她面前，紫砂茶壶在桌面中央偏后，红油纸伞靠在门边木桶旁，窗外细雨。",
+      "end_state": "林夏坐在原木长桌右侧，双手捧着冒热气的白瓷茶盏，嘴角带笑；周屿坐在长桌左侧微笑，双手刚把紫砂茶壶放回桌面中央偏后；泛黄旧照片与旧信封平放在长桌桌面，红油纸伞靠在门边木桶旁，窗外雨势转小。",
+      "handoff": {
+        "to": "c06",
+        "mode": "time_jump",
+        "carry_over": "两人对坐饮茶，白瓷茶盏热气升腾；泛黄旧照片与旧信封平放在桌面；窗外雨势转小，时间向后推移数分钟。",
+        "motion_vector": "镜头从桌面茶盏缓缓上摇到窗外渐停的雨与暖黄纸灯笼，再落回两人；下一段切镜后从同一画面状态开始。",
+        "next_start_state": "林夏坐在原木长桌右侧，双手捧着冒热气的白瓷茶盏，嘴角带笑；周屿坐在长桌左侧微笑，双手刚把紫砂茶壶放回桌面中央偏后；泛黄旧照片与旧信封平放在长桌桌面，红油纸伞靠在门边木桶旁，窗外雨势转小。"
+      },
+      "negative": [
+        "紫砂茶壶不得变成玻璃壶",
+        "林夏不得起身离开座位"
+      ],
+      "notes": "时间跳转前先在同一画面里把雨势转小，作为可验证的时间流逝线索。"
+    },
+    {
+      "id": "c06",
+      "index": 6,
+      "title": "雨歇送客",
+      "duration_sec": 10,
+      "environment": "tea_house",
+      "characters": [
+        {
+          "ref": "lin",
+          "presence": "continuing",
+          "continuity_from": "c05",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c05 结束画面：林夏坐在长桌右侧，双手捧着冒热气的白瓷茶盏微笑。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时林夏仍坐在长桌右侧，双手捧着白瓷茶盏，目送周屿离开。"
+          },
+          "state_start": "坐在长桌右侧，双手捧着冒热气的白瓷茶盏，嘴角带笑。",
+          "state_end": "坐在长桌右侧，双手捧着白瓷茶盏，嘴角带笑目送门口。"
+        },
+        {
+          "ref": "zhou",
+          "presence": "exiting",
+          "continuity_from": "c05",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c05 结束画面：周屿坐在长桌左侧微笑，双手刚把紫砂茶壶放回桌面。"
+          },
+          "exit": {
+            "type": "walks_out",
+            "note": "周屿起身走到门边木桶旁拿起红油纸伞，撑伞走进画面左侧雨巷，背影渐远直至出画，离场原因与过程全程可见。"
+          },
+          "state_start": "坐在长桌左侧，双手刚放下紫砂茶壶，微笑。",
+          "state_end": "已撑红油纸伞从画面左侧木门离开并入雨巷，不在画内。"
+        }
+      ],
+      "props": [
+        {
+          "ref": "white_cup",
+          "state": "由林夏双手捧在胸前，杯口朝上，热气轻升。",
+          "state_start": "由林夏双手捧在胸前，杯口朝上，热气轻升。",
+          "state_end": "由林夏双手捧在胸前，杯口朝上，热气轻升。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "purple_clay_pot",
+          "state": "放在长桌中央偏后，壶嘴朝左，位置不变。",
+          "state_start": "放在长桌中央偏后，壶嘴朝左，位置不变。",
+          "state_end": "放在长桌中央偏后，壶嘴朝左，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "red_umbrella",
+          "state": "原靠在门边木桶旁，由周屿拿起并撑开带入雨巷。",
+          "state_start": "靠在门边木桶旁，伞柄朝外，位置不变。",
+          "state_end": "由周屿撑开带入画面左侧雨巷。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "old_envelope",
+          "state": "平放在长桌桌面，封口已拆开，位置不变。",
+          "state_start": "平放在长桌桌面，封口已拆开，位置不变。",
+          "state_end": "平放在长桌桌面，封口已拆开，位置不变。",
+          "at_start": true,
+          "at_end": true
+        },
+        {
+          "ref": "old_photo",
+          "state": "平放在长桌右侧桌面，边缘微卷，位置不变。",
+          "state_start": "平放在长桌右侧桌面，边缘微卷，位置不变。",
+          "state_end": "平放在长桌右侧桌面，边缘微卷，位置不变。",
+          "at_start": true,
+          "at_end": true
+        }
+      ],
+      "action_beats": [
+        "周屿起身走到门边木桶旁，拿起红油纸伞撑开，向林夏点头告别；",
+        "周屿撑红油纸伞走进雨夜，背影从画面左侧木门离开并渐远；",
+        "林夏坐在长桌右侧双手捧着白瓷茶盏目送他，嘴角带笑，镜头缓缓后拉至茶铺门面全景，檐角雨滴将落。"
+      ],
+      "camera": {
+        "shot_size": "中景转远景",
+        "angle": "平视",
+        "movement": "固定机位起幅，缓慢后拉至茶铺门面全景"
+      },
+      "sound": "雨势渐歇的屋檐滴水声、伞面撑开声、渐远的脚步声，大提琴环境音缓缓收束。",
+      "start_state": "林夏坐在原木长桌右侧，双手捧着冒热气的白瓷茶盏，嘴角带笑；周屿坐在长桌左侧微笑，双手刚把紫砂茶壶放回桌面中央偏后；泛黄旧照片与旧信封平放在长桌桌面，红油纸伞靠在门边木桶旁，窗外雨势转小。",
+      "end_state": "镜头后拉至雨夜老茶铺门面全景：林夏仍坐在原木长桌右侧，双手捧着冒热气的白瓷茶盏，嘴角带笑目送门口；周屿撑红油纸伞的背影在画面左侧雨巷中渐远出画；泛黄旧照片与旧信封平放在桌面，暖黄纸灯笼映亮门面，檐角雨滴将落。",
+      "handoff": {
+        "to": null,
+        "mode": "finale",
+        "carry_over": "全片收束：雨停灯暖，林夏在茶铺内目送周屿撑红油纸伞走入雨巷；白瓷茶盏热气未散，泛黄旧照片与旧信封留在桌面。",
+        "motion_vector": "镜头缓慢后拉定格在雨夜茶铺门面与檐角雨滴，暖黄灯火保持，画面渐暗。",
+        "next_start_state": null
+      },
+      "negative": [
+        "周屿不得在画面中凭空消失，必须从木门走入雨巷离开",
+        "结尾不得切换到无关场景"
+      ],
+      "notes": "周屿以画面内可见的撑伞离开完成退场，收束全片。"
+    }
+  ]
+}

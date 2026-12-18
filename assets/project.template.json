@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "morning-bakery-template",
+    "title": "清晨面包店 · 20 秒双段模板",
+    "language": "zh-CN",
+    "logline": "清晨面包店里，面包师阿禾把刚出炉的乡村面包摆正，抬头迎向推门而入的第一位客人。",
+    "target_duration_sec": 20,
+    "clip_limit_sec": 10,
+    "aspect_ratio": "9:16"
+  },
+  "muse": {
+    "workflow_mode": "text_only",
+    "capabilities": {
+      "text_to_video": true,
+      "first_frame": false,
+      "reference_image": false,
+      "first_last_frame": false,
+      "extend": false
+    },
+    "max_clip_sec": 10,
+    "prompt_char_budget": 1600,
+    "negative_char_budget": 140,
+    "aspect_ratios": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "notes": "默认模板采用纯文生视频。请按你自己的 MuseAI 界面实际具备的能力修改 capabilities 与 workflow_mode（见 references/capabilities.md）；本 Skill 不假设任何按钮或参数名。"
+  },
+  "series_bible": {
+    "continuity_rules": [
+      "同一人物、服装、环境、道具、风格、镜头与声音锚点在同一项目内只使用 identity_block / costume_block 的原文，不改写为同义句。",
+      "每段 end_state 必须逐字成为下一段 start_state，并由 handoff.next_start_state 再次锁定。",
+      "人物入画和退场必须有画面内原因；上一段结束时仍在画内的人物，下一段必须交代其延续或退场。",
+      "边界优先于单段炫技：上一段通过 QA 并确认与下一段接缝后，再继续生成。"
+    ],
+    "negative_constraints": [
+      "换脸、换发型、换服装、改变人物年龄或体型",
+      "新增未在人物列表中的人物，或人物突然出现、消失",
+      "改变面包店结构、吊灯颜色与清晨暖光色调",
+      "道具变形、位移或凭空出现、消失",
+      "画面字幕、水印、台标、边框",
+      "画面闪烁、肢体畸形、多余手指"
+    ],
+    "identity_anchors": {
+      "style": {
+        "display_name": "清晨暖光写实",
+        "identity_block": "画面风格：清晨暖光写实电影感，35mm 胶片颗粒，奶油白与浅木色为主调，柔和侧逆光，浅景深，竖屏 9:16 构图。",
+        "lock_fields": {
+          "look": "写实电影感，自然肤色与真实材质",
+          "palette": "奶油白、浅木色、暖金色",
+          "film_texture": "35mm 细颗粒，柔和侧逆光，浅景深"
+        }
+      },
+      "camera": {
+        "display_name": "稳定轴线镜头语法",
+        "identity_block": "镜头语言：中景与中近景为主，平视机位，固定机位带轻微手持呼吸感，始终保持在人物同一侧，不越轴。",
+        "lock_fields": {
+          "grammar": "中景/中近景，平视，不越轴",
+          "lens": "35mm 等效定焦",
+          "movement": "固定机位带轻微手持呼吸感"
+        }
+      },
+      "sound": {
+        "display_name": "清晨面包店声场",
+        "identity_block": "声音基调：清晨街道隐约鸟鸣、烤箱低鸣与木托盘轻响，配轻柔钢琴环境音，无对白。",
+        "lock_fields": {
+          "ambience": "清晨街道鸟鸣与烤箱低鸣",
+          "music": "轻柔钢琴环境音",
+          "sfx": "木托盘、纸袋与风铃轻响"
+        }
+      },
+      "characters": {
+        "ahe": {
+          "display_name": "阿禾",
+          "identity_block": "阿禾：24岁东亚女性，圆脸，下垂眼，栗色低马尾，右脸颊一颗小雀斑，笑容温和。",
+          "costume_block": "阿禾服装：米白色棉麻厨师衬衫，袖口挽到小臂，浅卡其色帆布围裙，深棕色长裤。",
+          "lock_fields": {
+            "face_shape": "圆脸、下垂眼、右脸颊一颗雀斑",
+            "hairstyle": "栗色低马尾",
+            "clothing": "米白棉麻厨师衬衫、袖口挽到小臂、浅卡其帆布围裙、深棕长裤",
+            "voice": "清亮柔和的女声"
+          }
+        },
+        "shen": {
+          "display_name": "沈遥",
+          "identity_block": "沈遥：30岁东亚男性，长方脸，单眼皮，黑色短碎发，戴细银框眼镜，神情温和。",
+          "costume_block": "沈遥服装：浅灰色针织开衫，白色圆领上衣，深蓝直筒牛仔裤，肩背棕色帆布包。",
+          "lock_fields": {
+            "face_shape": "长方脸、单眼皮、细银框眼镜",
+            "hairstyle": "黑色短碎发",
+            "clothing": "浅灰针织开衫、白色圆领上衣、深蓝牛仔裤、棕色帆布包",
+            "voice": "温和的男中音"
+          }
+        }
+      },
+      "environments": {
+        "bakery": {
+          "display_name": "清晨面包店",
+          "identity_block": "清晨面包店：原木色柜台与原木货架，暖黄吊灯，玻璃窗透入清晨侧逆光，空气里有细微面粉尘与面包热气，木板地面干净。",
+          "lock_fields": {
+            "location": "原木柜台与货架的面包店室内，右侧为玻璃门",
+            "lighting": "吊灯暖黄光加窗外清晨侧逆光",
+            "palette": "奶油白、浅木色、暖金色",
+            "ambience": "鸟鸣、烤箱低鸣与木托盘轻响"
+          }
+        }
+      },
+      "props": {
+        "bread_basket": {
+          "display_name": "藤编面包篮",
+          "identity_block": "藤编面包篮：浅棕色圆形藤编篮，篮沿缠一圈米色麻布，内装三只表皮金黄的乡村圆面包。",
+          "lock_fields": {
+            "appearance": "浅棕藤编篮、米色麻布衬边、三只表皮金黄圆面包",
+            "material": "藤条、麻布",
+            "scale": "直径约 30 厘米"
+          }
+        }
+      }
+    }
+  },
+  "clips": [
+    {
+      "id": "c01",
+      "index": 1,
+      "title": "摆正面包",
+      "duration_sec": 10,
+      "environment": "bakery",
+      "characters": [
+        {
+          "ref": "ahe",
+          "presence": "continuing",
+          "continuity_from": "opening",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "开场已在画内：阿禾站在原木柜台后，双手端着藤编面包篮。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时阿禾仍站在柜台后，抬头望向画面右侧门口。"
+          },
+          "state_start": "站在原木柜台后，双手端着藤编面包篮。",
+          "state_end": "站在柜台后，右手停在面包篮边，抬头望向画面右侧门口。"
+        }
+      ],
+      "props": [
+        {
+          "ref": "bread_basket",
+          "state": "阿禾双手端在柜台台面上方，随后轻放在台面上，篮内三只圆面包朝上。",
+          "state_start": "阿禾双手端在柜台台面上方，篮内三只圆面包朝上。",
+          "state_end": "放置在原木柜台台面上，篮内三只圆面包摆正朝上。",
+          "at_start": true,
+          "at_end": true
+        }
+      ],
+      "action_beats": [
+        "阿禾把藤编面包篮轻放在原木柜台台面上；",
+        "她用右手把三只圆面包依次摆正，面包热气轻轻升起；",
+        "门口风铃轻响，她停下手抬头望向画面右侧门口。"
+      ],
+      "camera": {
+        "shot_size": "中景",
+        "angle": "平视",
+        "movement": "固定机位带轻微手持呼吸感"
+      },
+      "sound": "烤箱低鸣、木托盘轻响，结尾风铃一声。",
+      "start_state": "清晨面包店内，阿禾站在原木柜台后，双手端着藤编面包篮，暖黄吊灯与窗外清晨侧逆光照亮柜台。",
+      "end_state": "阿禾站在原木柜台后，右手停在面包篮边，抬头望向画面右侧门口，篮内三只圆面包摆正，面包热气轻升。",
+      "handoff": {
+        "to": "c02",
+        "mode": "eyeline_match",
+        "carry_over": "阿禾抬头望向画面右侧门口，视线落点在画面右侧；藤编面包篮在她面前的柜台上。",
+        "motion_vector": "阿禾视线朝画面右侧；下一段沈遥从画面右侧玻璃门入画。",
+        "next_start_state": "阿禾站在原木柜台后，右手停在面包篮边，抬头望向画面右侧门口，篮内三只圆面包摆正，面包热气轻升。"
+      },
+      "negative": [
+        "不要出现第三个人物",
+        "面包篮不得离开柜台"
+      ],
+      "notes": "第一段只建立人物、场景与视线方向。"
+    },
+    {
+      "id": "c02",
+      "index": 2,
+      "title": "第一位客人",
+      "duration_sec": 10,
+      "environment": "bakery",
+      "characters": [
+        {
+          "ref": "ahe",
+          "presence": "continuing",
+          "continuity_from": "c01",
+          "entrance": {
+            "type": "already_in_frame",
+            "note": "延续 c01 结束画面：阿禾站在原木柜台后，右手停在面包篮边，望向画面右侧门口。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时阿禾仍站在柜台后，双手扶着面包篮边，微微点头。"
+          },
+          "state_start": "站在原木柜台后，右手停在面包篮边，望向画面右侧门口。",
+          "state_end": "站在柜台后，双手扶着藤编面包篮边，微笑点头。"
+        },
+        {
+          "ref": "shen",
+          "presence": "entering",
+          "continuity_from": "new",
+          "entrance": {
+            "type": "walks_in",
+            "note": "画面右侧玻璃门被推开，沈遥侧身走入并走向柜台前，入画过程从门口到柜台全程可见。"
+          },
+          "exit": {
+            "type": "stays_in_frame",
+            "note": "片段结束时沈遥站在柜台前画面右侧，仍在画内。"
+          },
+          "state_start": "从画面右侧玻璃门推门入画，双手自然垂放。",
+          "state_end": "站在柜台前画面右侧，看着柜台上藤编面包篮。"
+        }
+      ],
+      "props": [
+        {
+          "ref": "bread_basket",
+          "state": "在原木柜台台面上，阿禾双手扶着篮沿，篮内三只圆面包摆正。",
+          "state_start": "在原木柜台台面上，阿禾双手扶着篮沿，篮内三只圆面包摆正。",
+          "state_end": "在原木柜台台面上，阿禾双手扶着篮沿，篮内三只圆面包摆正。",
+          "at_start": true,
+          "at_end": true
+        }
+      ],
+      "action_beats": [
+        "画面右侧玻璃门被推开，风铃轻响，沈遥侧身入画；",
+        "沈遥走到柜台前站定，目光落在藤编面包篮上；",
+        "阿禾微笑点头，抬手示意藤编面包篮。"
+      ],
+      "camera": {
+        "shot_size": "中景",
+        "angle": "平视",
+        "movement": "固定机位带轻微手持呼吸感"
+      },
+      "sound": "风铃轻响、玻璃门合上的轻响与烤箱低鸣。",
+      "start_state": "阿禾站在原木柜台后，右手停在面包篮边，抬头望向画面右侧门口，篮内三只圆面包摆正，面包热气轻升。",
+      "end_state": "阿禾站在原木柜台后双手扶着藤编面包篮沿微笑点头，沈遥站在柜台前画面右侧、双手自然垂放看着面包篮，清晨侧逆光不变。",
+      "handoff": {
+        "to": null,
+        "mode": "finale",
+        "carry_over": "全片在阿禾与沈遥隔着柜台微笑的相对画面收束，藤编面包篮在两人之间。",
+        "motion_vector": "镜头保持中景不动，轻微定格。",
+        "next_start_state": null
+      },
+      "negative": [
+        "不要让沈遥在画面右侧凭空出现，必须从玻璃门走入"
+      ],
+      "notes": "模板共 2 段 20 秒；扩写长视频时按 references/shot-planning.md 增加片段。"
+    }
+  ]
+}

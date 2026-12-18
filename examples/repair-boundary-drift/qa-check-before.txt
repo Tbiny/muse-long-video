@@ -1,0 +1,15 @@
+$ python scripts/muse_long_video.py qa-check examples/60s-rain-tea-house/project.json examples/repair-boundary-drift/qa-log-before.json
+QA 校验：雨夜茶铺 · 60 秒连续性短片（rain-tea-house-60s）
+片段：3/6 通过并保留
+边界：2/5 通过并保留
+成片检查：pending（未完成）
+final_ready: false
+未就绪原因：
+- 片段 c04：status=fail；decision=regenerate；失败检查：props、start_state；待检查：无
+- 片段 c05：status=pending；decision=pending；失败检查：无；待检查：identity_face_hair、costume、environment、props、action_beats、start_state、end_state、no_sudden_appear_or_disappear
+- 片段 c06：status=pending；decision=pending；失败检查：无；待检查：identity_face_hair、costume、environment、props、action_beats、start_state、end_state、no_sudden_appear_or_disappear
+- 边界 c03->c04：status=fail；decision=repair_boundary；失败检查：end_matches_next_start、character_presence、props、motion_eyeline_direction；待检查：无
+- 边界 c04->c05：status=pending；decision=pending；失败检查：无；待检查：end_matches_next_start、character_presence、costume_identity、environment、props、motion_eyeline_direction、no_sudden_appear_or_disappear
+- 边界 c05->c06：status=pending；decision=pending；失败检查：无；待检查：end_matches_next_start、character_presence、costume_identity、environment、props、motion_eyeline_direction、no_sudden_appear_or_disappear
+- 成片检查：status=pending；未完成或为 false 的项：stitched_playback_checked、total_duration_checked、audio_continuity_checked、no_missing_or_duplicate_clip
+[exit code] 4

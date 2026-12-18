@@ -1,38 +1,28 @@
-# ---- 依赖 ----
-node_modules/
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
 .venv/
 venv/
-.pnpm-store/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
 
-# ---- 生成物（体积大，绝不入库）----
-output/
-tmp/
-*.mp4
-*.mov
-*.webm
-*.wav
-*.png
-*.jpg
-*.jpeg
-!docs/**/*.png
-!docs/**/*.jpg
+# 本地工具临时目录（Ekko / 编辑器临时文件）
+.ekko-tmp/
 
-# ---- 本地配置 / 密钥（入库即泄漏）----
-.env
-.env.*
-*.key
-*.pem
-config.local.*
-
-# ---- 编辑器 / 系统 ----
-.vscode/
+# 编辑器与系统文件
 .idea/
+.vscode/
+*.swp
 .DS_Store
 Thumbs.db
-desktop.ini
+Desktop.ini
 
-# ---- 日志 ----
-*.log
-logs/
+# 本地生成物
+my-video/
+out/
+.studio-acceptance/

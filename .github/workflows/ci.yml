@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-examples:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check generated QA assets are reproducible
+        run: >-
+          python -m unittest discover -s tests -v
+          -k test_qa_template_matches_built_log
+          -k test_example_qa_checklist_matches_generated
+
+      - name: Validate project template
+        run: python scripts/muse_long_video.py validate assets/project.template.json
+
+      - name: Compile template prompts (must stay within budget)
+        run: python scripts/muse_long_video.py prompts assets/project.template.json --out .ci-template-prompts
+
+      - name: Validate 60s example project
+        run: python scripts/muse_long_video.py validate examples/60s-rain-tea-house/project.json
+
+      - name: Check 60s example prompt pack is reproducible
+        run: python scripts/muse_long_video.py prompts examples/60s-rain-tea-house/project.json --out examples/60s-rain-tea-house/prompts --check
+
+      - name: Check 60s example QA log passes (final_ready)
+        run: python scripts/muse_long_video.py qa-check examples/60s-rain-tea-house/project.json examples/60s-rain-tea-house/qa-log.json
+
+      - name: Repair example fails before fix (expected exit code 4)
+        shell: bash
+        run: |
+          set +e
+          python scripts/muse_long_video.py qa-check examples/60s-rain-tea-house/project.json examples/repair-boundary-drift/qa-log-before.json
+          status=$?
+          set -e
+          echo "qa-check before repair exited with $status"
+          test "$status" -eq 4
+
+      - name: Repair example passes after fix (final_ready)
+        run: python scripts/muse_long_video.py qa-check examples/60s-rain-tea-house/project.json examples/repair-boundary-drift/qa-log-after.json

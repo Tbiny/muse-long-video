@@ -1,0 +1,7 @@
+$ python scripts/muse_long_video.py qa-check examples/60s-rain-tea-house/project.json examples/repair-boundary-drift/qa-log-after.json
+QA 校验：雨夜茶铺 · 60 秒连续性短片（rain-tea-house-60s）
+片段：6/6 通过并保留
+边界：5/5 通过并保留
+成片检查：pass（全部完成）
+final_ready: true
+[exit code] 0

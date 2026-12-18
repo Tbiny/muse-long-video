@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "project_id": "rain-tea-house-60s",
+  "project_title": "雨夜茶铺 · 60 秒连续性短片",
+  "clips": [
+    {
+      "clip_id": "c01",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c02",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c03",
+      "status": "pass",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "action_beats": "pass",
+        "start_state": "pass",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "clip_id": "c04",
+      "status": "fail",
+      "checks": {
+        "identity_face_hair": "pass",
+        "costume": "pass",
+        "environment": "pass",
+        "props": "fail",
+        "action_beats": "pass",
+        "start_state": "fail",
+        "end_state": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "regenerate",
+      "issues": [
+        "首帧中周屿站在门边、红油纸伞在手里，而 c03 结束时周屿坐在长桌左侧、伞靠在门边木桶旁。",
+        "首帧中旧信封已经被拆开拿在林夏手里，没有从 c03 结束状态（封口朝上平放桌面、右手悬在封口上方）开始。"
+      ],
+      "notes": "边界 c03->c04 漂移；只重生成 c04，不改动其他片段。"
+    },
+    {
+      "clip_id": "c05",
+      "status": "pending",
+      "checks": {
+        "identity_face_hair": "pending",
+        "costume": "pending",
+        "environment": "pending",
+        "props": "pending",
+        "action_beats": "pending",
+        "start_state": "pending",
+        "end_state": "pending",
+        "no_sudden_appear_or_disappear": "pending"
+      },
+      "decision": "pending",
+      "issues": [],
+      "notes": "等待 c04 修复并通过边界复检后再继续检查。"
+    },
+    {
+      "clip_id": "c06",
+      "status": "pending",
+      "checks": {
+        "identity_face_hair": "pending",
+        "costume": "pending",
+        "environment": "pending",
+        "props": "pending",
+        "action_beats": "pending",
+        "start_state": "pending",
+        "end_state": "pending",
+        "no_sudden_appear_or_disappear": "pending"
+      },
+      "decision": "pending",
+      "issues": [],
+      "notes": "等待 c04 修复并通过边界复检后再继续检查。"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "c01->c02",
+      "from": "c01",
+      "to": "c02",
+      "mode": "eyeline_match",
+      "status": "pass",
+      "checks": {
+        "end_matches_next_start": "pass",
+        "character_presence": "pass",
+        "costume_identity": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "motion_eyeline_direction": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "id": "c02->c03",
+      "from": "c02",
+      "to": "c03",
+      "mode": "action_match",
+      "status": "pass",
+      "checks": {
+        "end_matches_next_start": "pass",
+        "character_presence": "pass",
+        "costume_identity": "pass",
+        "environment": "pass",
+        "props": "pass",
+        "motion_eyeline_direction": "pass",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "keep",
+      "issues": [],
+      "notes": ""
+    },
+    {
+      "id": "c03->c04",
+      "from": "c03",
+      "to": "c04",
+      "mode": "action_match",
+      "status": "fail",
+      "checks": {
+        "end_matches_next_start": "fail",
+        "character_presence": "fail",
+        "costume_identity": "pass",
+        "environment": "pass",
+        "props": "fail",
+        "motion_eyeline_direction": "fail",
+        "no_sudden_appear_or_disappear": "pass"
+      },
+      "decision": "repair_boundary",
+      "issues": [
+        "c03 末帧周屿坐在左侧、信封封口朝上在桌面；c04 首帧周屿站到门边、信封已拆开。",
+        "未延续 c03 handoff 的 motion_vector（林夏右手向下捏住封口并沿封口线向右撕开）。"
+      ],
+      "notes": "定位为 c04 使用了旧版/转述提示词，未逐字带入 c03 end_state；修复动作是重新编译并只重生成 c04。"
+    },
+    {
+      "id": "c04->c05",
+      "from": "c04",
+      "to": "c05",
+      "mode": "action_match",
+      "status": "pending",
+      "checks": {
+        "end_matches_next_start": "pending",
+        "character_presence": "pending",
+        "costume_identity": "pending",
+        "environment": "pending",
+        "props": "pending",
+        "motion_eyeline_direction": "pending",
+        "no_sudden_appear_or_disappear": "pending"
+      },
+      "decision": "pending",
+      "issues": [],
+      "notes": "等待 c04 修复后复检。"
+    },
+    {
+      "id": "c05->c06",
+      "from": "c05",
+      "to": "c06",
+      "mode": "time_jump",
+      "status": "pending",
+      "checks": {
+        "end_matches_next_start": "pending",
+        "character_presence": "pending",
+        "costume_identity": "pending",
+        "environment": "pending",
+        "props": "pending",
+        "motion_eyeline_direction": "pending",
+        "no_sudden_appear_or_disappear": "pending"
+      },
+      "decision": "pending",
+      "issues": [],
+      "notes": "等待 c04 修复后复检。"
+    }
+  ],
+  "final": {
+    "status": "pending",
+    "stitched_playback_checked": false,
+    "total_duration_checked": false,
+    "audio_continuity_checked": false,
+    "no_missing_or_duplicate_clip": false,
+    "notes": "c04 与边界 c03->c04 未通过，暂不进行成片检查。"
+  },
+  "repair_history": []
+}
