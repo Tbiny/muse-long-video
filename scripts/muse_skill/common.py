@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 SCHEMA_VERSION = "1.0"
 
 # CLI 退出码（写入文档与测试）

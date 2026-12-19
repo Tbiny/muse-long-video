@@ -249,14 +249,23 @@ def cmd_qa_init(args: argparse.Namespace) -> int:
 def cmd_qa_check(args: argparse.Namespace) -> int:
     project_path = Path(args.project)
     qa_path = Path(args.qa_log)
+    report_path = Path(args.report) if args.report else None
+    if report_path is not None:
+        resolved_report = report_path.resolve()
+        if resolved_report in (project_path.resolve(), qa_path.resolve()):
+            print(
+                f"错误：--report 不能覆盖输入文件：{report_path}（与 project.json 或 qa-log.json 是同一路径）。请换一个单独的输出路径。",
+                file=sys.stderr,
+            )
+            return EXIT_INVALID
     project, report = _load_and_validate(project_path)
     if project is None:
         _print_errors(report.errors, "项目校验失败，无法校验 QA 日志：")
         return EXIT_INVALID
     log = load_json(qa_path)
     result = check_qa_log(project, log)
-    if args.report:
-        write_text(Path(args.report), dump_json(result))
+    if report_path is not None:
+        write_text(report_path, dump_json(result))
     if args.json:
         print(dump_json(result), end="")
     else:

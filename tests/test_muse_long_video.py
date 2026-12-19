@@ -1373,6 +1373,28 @@ class QaTests(unittest.TestCase):
             self.assertEqual(json_result.returncode, 0)
             self.assertTrue(json.loads(json_result.stdout)["final_ready"])
 
+    def test_qa_check_report_refuses_input_overwrite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project_path = Path(tmp) / "project.json"
+            log_path = Path(tmp) / "qa-log.json"
+            project_path.write_text(json.dumps(self.project, ensure_ascii=False), encoding="utf-8")
+            log_path.write_text(dump_json(fill_all_pass(build_qa_log(self.project))), encoding="utf-8")
+            project_before = project_path.read_bytes()
+            log_before = log_path.read_bytes()
+
+            for target, expected_unchanged in ((project_path, project_before), (log_path, log_before)):
+                result = run_cli("qa-check", project_path, log_path, "--report", str(target))
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("不能覆盖输入文件", result.stderr)
+                self.assertEqual(target.read_bytes(), expected_unchanged)
+
+            # 通过包含 .. 的路径绕到输入文件同样要被拒绝（校验 resolve 后的路径）
+            sneaky_project = Path(tmp) / "sub" / ".." / "project.json"
+            result = run_cli("qa-check", project_path, log_path, "--report", str(sneaky_project))
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("不能覆盖输入文件", result.stderr)
+            self.assertEqual(project_path.read_bytes(), project_before)
+
     def test_pending_or_mismatched_clip_not_ready(self):
         log = fill_all_pass(build_qa_log(self.project))
         log["clips"][1]["checks"]["start_state"] = "pending"
