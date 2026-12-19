@@ -1,12 +1,12 @@
 # muse-long-video
 
-面向 MuseAI 创作者的 **连续性长视频 Agent Skill 与本地工具集**：**10 秒是本工具的单段设计上限与硬校验规则（`HARD_CLIP_LIMIT_SEC = 10`）；实际生成器单次时长与能力以用户界面实测为准；本仓库未核实 MuseAI 时长能力。** 它提供一套可执行的流程，把多个 ≤10 秒片段组织成人物、服装、场景、道具、动作与镜头都尽量连贯的长视频。
+面向 MuseAI 创作者的 **连续性长视频 Agent Skill 与本地工具集**：**单段上限由项目 JSON 的 `project.clip_limit_sec` 与 `muse.max_clip_sec` 声明（工具不设固定秒数上限）；实际生成器单次时长与能力以用户界面实测为准；本仓库未核实 MuseAI 时长能力。** 它提供一套可执行的流程，把多个短片段组织成人物、服装、场景、道具、动作与镜头都尽量连贯的长视频。
 
 > **诚实声明**：本仓库是**未在 MuseAI 实测验证生成效果（含能力与时长）**的本地规划、提示词编译与 QA 记录校验工具：**不调用 MuseAI API，不保证模型输出**，也不假设或编造 MuseAI 的具体按钮、API 或参数名。`muse.capabilities` 只是由创作者按实际界面声明、用于切换流程与提示词包结构的开关。`examples/` 中的 QA 日志是**演示记录**，不构成经实证有效的生成方案；界面能力与时长请用 `assets/capability-audit.template.md` 自行实测记录，2–3 段试跑用 `assets/trial-run-record.template.md`（实测数据由创作者填写，仓库不预填）。
 
 ## 要解决的痛点
 
-1. **整体不连贯**：长视频由多个 ≤10 秒片段拼接，每段都是重新生成，风格、光线与节奏容易断。
+1. **整体不连贯**：长视频由多个短片段拼接，每段都是重新生成，风格、光线与节奏容易断。
 2. **实体漂移**：人物脸型、发型、衣着，以及环境与物品，在下一段被悄悄换掉。
 3. **衔接不上**：相邻片段的剧情、动作、视线、镜头方向接不起来。
 4. **人物突然出现或消失**：上一段还在画内，下一段凭空不见；或下一段毫无铺垫地冒出新人物。
@@ -27,9 +27,9 @@
 | 能力 | 位置 |
 |---|---|
 | Agent Skill 主体：工作流、何时读哪个 reference、硬性规则、完成标准 | `SKILL.md` |
-| 7 份中文可执行参考：连续性圣经、10 秒分段规划、Muse 提示词公式、衔接与出入画、能力分级与降级、QA 与修复、术语与排错 | `references/` |
+| 7 份中文可执行参考：连续性圣经、分段与镜头规划、Muse 提示词公式、衔接与出入画、能力分级与降级、QA 与修复、术语与排错 | `references/` |
 | `init`：从模板创建项目（可覆盖 id/title/workflow_mode） | `scripts/muse_long_video.py init` |
-| `validate`：时长 ≤10s、总时长、ID 引用、必填锁定字段、人物进出画、handoff 完整性、能力配置校验；只校验结构与规则，自由文本语义一致性需人工核对 | `scripts/muse_long_video.py validate` |
+| `validate`：时长 ≤ 项目声明上限、总时长、ID 引用、必填锁定字段、人物进出画、handoff 完整性、能力配置校验；只校验结构与规则，自由文本语义一致性需人工核对 | `scripts/muse_long_video.py validate` |
 | `prompts`：生成逐段可直接粘贴的提示词包（Markdown + JSON）；逐字带入锚点、每件道具的本段状态与首尾状态；字符预算、告警、安全截断；`--check` 可复现性检查 | `scripts/muse_long_video.py prompts` |
 | `qa-init` / `qa-check`：生成 QA 日志与检查清单（标注画外道具端点、列出真实画面证据要求）、校验 QA 日志、计算 `final_ready` | `scripts/muse_long_video.py qa-init` / `qa-check` |
 | 项目模板与 QA 日志模板 | `assets/project.template.json`、`assets/qa-log.template.json` |
@@ -160,12 +160,12 @@ python scripts/muse_long_video.py validate <project.json> [--strict] [--json]
 校验内容：
 
 - `schema_version`、顶层字段与类型；
-- 单段 `duration_sec > 0` 且 `≤ project.clip_limit_sec ≤ muse.max_clip_sec ≤ 10`；
+- 单段 `duration_sec > 0` 且 `≤ project.clip_limit_sec ≤ muse.max_clip_sec`；
 - 总时长等于 `target_duration_sec`；
 - 片段 ID 唯一、`index` 连续、环境/人物/道具引用存在；
 - 人物/服装/环境/道具/风格/镜头/声音的 `identity_block`、`costume_block`、`lock_fields` 必填字段；
 - 人物 `presence` / `entrance.type` / `exit.type` 组合合法、`continuity_from` 正确、入画与退场说明非空（≥6 字符）、跨段连续性（不突然消失/重新出现）；
-- `action_beats` 1–4 个；`start_state` / `end_state` 必填；
+- `action_beats` 1 到 `max(4, ceil(duration_sec / 2.5))` 个（每 10 秒 4 个、按片长向上取整）；`start_state` / `end_state` 必填；
 - 道具 `props[].state`、可选 `state_start` / `state_end`（存在时必须为非空字符串）、`at_start`/`at_end` 类型；
 - `handoff` 完整性：`to`、`mode`、`carry_over`、`motion_vector`、`next_start_state`，连续边界状态逐字一致，切镜边界 `next_start_state == 下一段 start_state`，末段 `finale` 规则；
 - `muse.workflow_mode` 与 `capabilities` 布尔开关匹配、`prompt_char_budget ≥ 100`、`negative_char_budget ≥ 20`、`aspect_ratios` 包含项目画幅；
@@ -270,6 +270,6 @@ gh repo create muse-long-video --public --source=. --remote=origin --push
 - **QA 是流程与记录校验**：`qa-check` 只能校验你填写的 QA 日志结构、完整性与一致性；画面是否真的符合 `identity_block`、动作是否完成，需要人或有视觉能力的 Agent 观看真实视频/截图后判断。未看到真实素材时只能保持 `pending` 并在 `notes` 写“未查看素材”，不能凭提示词、文本或示例日志填 `pass`；证据记录约定见 `references/qa-and-repair.md`。`examples/` 中的 `pass` 记录是演示数据，不构成经实证有效的生成方案。
 - **`validate` 不是语义审查**：它只检查结构与规则，不理解自由文本含义；人物/道具状态、`lock_fields` 与锚点之间是否语义一致，要由作者或 Agent 按 `references/continuity-bible.md` 的复核清单人工核对。
 - **示例能力配置**：60 秒示例声明了 `first_last_frame` 与 `reference_image` 以展示能力适配；若你的账号没有这些能力，按 `references/capabilities.md` 修改配置并重新编译。
-- **单段上限**：常量 `HARD_CLIP_LIMIT_SEC = 10` 是本工具的单段设计上限与硬校验规则（本工具按每段 ≤10 秒设计），不是对 MuseAI 各版本/账号产品时长的断言；实际生成器单次时长与能力以用户界面实测为准，本仓库未核实 MuseAI 时长能力。如项目将来决定提高本工具上限，需同步调整常量、校验与测试。
+- **单段上限**：由项目 JSON 的 `project.clip_limit_sec` 与 `muse.max_clip_sec` 声明（工具不设固定秒数上限），不是对 MuseAI 各版本/账号产品时长的断言；实际生成器单次时长与能力以用户界面实测为准，本仓库未核实 MuseAI 时长能力。
 - **无对白/口型同步能力**：本工作流按“画面连续性 + 环境声”设计；对白与口型同步不在本工具保障范围。
 - **自动拼接不包含**：`final` 检查项需要你自行拼接后确认；仓库不提供视频编码/拼接脚本。

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SCHEMA_VERSION = "1.0"
 
 # CLI 退出码（写入文档与测试）
@@ -28,8 +28,7 @@ QA_TEMPLATE = ASSETS_DIR / "qa-log.template.json"
 ID_RE_TEXT = "只能包含字母、数字、下划线和连字符，长度 1-32，且以字母或数字开头"
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$")
 
-# 本工具按单段最多 10 秒设计：上限写死为 10 秒（不代表已核实任何外部产品的时长能力），项目可声明更短的单段上限
-HARD_CLIP_LIMIT_SEC = 10
+# 单段时长上限由项目 JSON 声明（project.clip_limit_sec / muse.max_clip_sec），工具不设固定秒数上限
 
 WORKFLOW_MODES = ("text_only", "first_frame", "first_last_frame", "extend")
 WORKFLOW_MODE_LABELS = {

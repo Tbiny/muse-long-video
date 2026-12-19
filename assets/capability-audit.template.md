@@ -3,7 +3,7 @@
 > 用途：在你自己账号的 MuseAI 界面上逐项实测生成能力与限制，并把结论对应写入 `project.json` 的 `muse` 字段。
 > 填写原则：**未测试的项写“未测”**；写入 `project.json` 时，未测或不可用的能力开关按 `false` 处理，**只有亲测可用的能力才填 `true`**。
 > 本模板是空白记录表：实测数据由创作者填写，仓库不预填任何结果，也不代表对 MuseAI 界面、按钮、参数名或时长的断言。请按你界面的实际名称与结果填写，不要照抄示例项目 `examples/` 的声明。
-> 本工具的单段设计上限与硬校验规则是 10 秒（`HARD_CLIP_LIMIT_SEC = 10`）；当前界面实际单次最大时长请在本表如实实测记录，不要填写推测值。
+> 本工具的单段上限由项目 JSON 的 `project.clip_limit_sec` 与 `muse.max_clip_sec` 声明（工具不设固定秒数上限）；当前界面实际单次最大时长请在本表如实实测记录，不要填写推测值。
 
 ## 1. 实测环境（可脱敏）
 
@@ -35,7 +35,7 @@
 
 | 项目 | 实测记录（未测写“未测”） | 对应配置 |
 |---|---|---|
-| 单次最大时长 | 未测 | `muse.max_clip_sec`（不得超过本工具设计上限 10 秒） |
+| 单次最大时长 | 未测 | `muse.max_clip_sec`（按本表实测结果填写，工具不设固定秒数上限） |
 | 可用画幅 | 未测 | `muse.aspect_ratios`、`project.aspect_ratio` |
 | 提示词输入字符限制 | 未测 | `muse.prompt_char_budget` |
 | 负面约束输入字符限制（若界面单独限制） | 未测 | `muse.negative_char_budget` |
@@ -55,6 +55,6 @@
 - [ ] 每个准备写成 `true` 的能力开关，都能在本表“可用”行追溯到测试方法、实际结果与测试日期。
 - [ ] 所有未测或不可用的能力开关按 `false` 填写，没有凭猜测填 `true`。
 - [ ] `muse.workflow_mode` 所需能力已经亲测可用。
-- [ ] `muse.max_clip_sec`、`muse.aspect_ratios`、`muse.prompt_char_budget`、`muse.negative_char_budget` 来自本表实测，且 `muse.max_clip_sec ≤ 10`。
+- [ ] `muse.max_clip_sec`、`muse.aspect_ratios`、`muse.prompt_char_budget`、`muse.negative_char_budget` 来自本表实测，且 `muse.max_clip_sec` 为正数并 `≥ project.clip_limit_sec`。
 - [ ] `muse.notes` 写明了测试日期与账号/入口摘要（可脱敏）。
 - [ ] 如界面能力与示例不同，已按 `references/capabilities.md` 选择降级路径并重新 `validate` → `prompts`。

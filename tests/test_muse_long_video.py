@@ -444,7 +444,7 @@ class ValidateTests(unittest.TestCase):
     def test_duration_limits_and_total(self):
         p = self.project()
         p["clips"][0]["duration_sec"] = 10.5
-        self.assert_invalid(p, "clips[0].duration_sec", "10 秒")
+        self.assert_invalid(p, "clips[0].duration_sec", "project.clip_limit_sec")
 
         p = self.project()
         p["project"]["target_duration_sec"] = 61
@@ -452,7 +452,21 @@ class ValidateTests(unittest.TestCase):
 
         p = self.project()
         p["project"]["clip_limit_sec"] = 11
-        self.assert_invalid(p, "project.clip_limit_sec", "10 秒")
+        self.assert_invalid(p, "project.clip_limit_sec", "muse.max_clip_sec")
+
+        # 30 秒片段：项目把上限声明到 30 后应合法（工具不再有固定 10 秒硬上限）
+        p = self.project()
+        p["muse"]["max_clip_sec"] = 30
+        p["project"]["clip_limit_sec"] = 30
+        p["project"]["target_duration_sec"] = 80
+        p["clips"][0]["duration_sec"] = 30
+        report = validate_project(p)
+        self.assertTrue(report.ok, error_text(report))
+
+        # 超过项目声明的上限仍然非法
+        p["clips"][0]["duration_sec"] = 30.5
+        p["project"]["target_duration_sec"] = 80.5
+        self.assert_invalid(p, "clips[0].duration_sec", "project.clip_limit_sec=30 秒")
 
     def test_reference_checks(self):
         p = self.project()
@@ -702,6 +716,18 @@ class ValidateTests(unittest.TestCase):
         p["clips"][0]["action_beats"] = ["一", "二", "三", "四", "五"]
         self.assert_invalid(p, "clips[0].action_beats", "4 个动作节拍")
 
+        # 30 秒片段：节拍上限按每 10 秒 4 个缩放 → 12 个合法、13 个非法
+        p = self.project()
+        p["muse"]["max_clip_sec"] = 30
+        p["project"]["clip_limit_sec"] = 30
+        p["project"]["target_duration_sec"] = 80
+        p["clips"][0]["duration_sec"] = 30
+        p["clips"][0]["action_beats"] = [f"节拍{i}" for i in range(1, 13)]
+        report = validate_project(p)
+        self.assertTrue(report.ok, error_text(report))
+        p["clips"][0]["action_beats"].append("多余")
+        self.assert_invalid(p, "clips[0].action_beats", "12 个动作节拍")
+
         p = self.project()
         p["clips"][0]["action_beats"] = []
         self.assert_invalid(p, "clips[0].action_beats")
@@ -732,8 +758,8 @@ class ValidateTests(unittest.TestCase):
         self.assert_invalid(p, "muse.workflow_mode")
 
         p = self.project()
-        p["muse"]["max_clip_sec"] = 12
-        self.assert_invalid(p, "muse.max_clip_sec", "10")
+        p["muse"]["max_clip_sec"] = 8
+        self.assert_invalid(p, "project.clip_limit_sec", "不能大于 muse.max_clip_sec")
 
         p = self.project()
         p["muse"]["aspect_ratios"] = ["16:9"]
@@ -1767,7 +1793,7 @@ class RepositoryHygieneTests(unittest.TestCase):
         self.assertIn("不判断自由文本的语义一致性", glossary)
         self.assertIn("人工核对", glossary)
 
-    def test_docs_describe_ten_second_limit_as_tool_design(self):
+    def test_docs_describe_clip_limit_as_project_declared(self):
         readme_zh = (ROOT / "README.md").read_text(encoding="utf-8")
         readme_en = (ROOT / "README.en.md").read_text(encoding="utf-8")
         shot = (ROOT / "references" / "shot-planning.md").read_text(encoding="utf-8")
@@ -1777,26 +1803,26 @@ class RepositoryHygieneTests(unittest.TestCase):
         contribution = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
         capabilities = (ROOT / "references" / "capabilities.md").read_text(encoding="utf-8")
 
-        self.assertIn("单段设计上限与硬校验规则", readme_zh)
+        self.assertIn("单段上限由项目 JSON 的 `project.clip_limit_sec` 与 `muse.max_clip_sec` 声明", readme_zh)
         self.assertIn("以用户界面实测为准", readme_zh)
         self.assertIn("本仓库未核实 MuseAI 时长能力", readme_zh)
+        self.assertNotIn("HARD_CLIP_LIMIT_SEC", readme_zh)
         self.assertNotIn("MuseAI 单次约只能生成 10 秒视频", readme_zh)
         self.assertNotIn("如果未来 MuseAI 支持更长单次生成长度", readme_zh)
-        self.assertIn("design limit and hard validation rule", readme_en)
+        self.assertIn("per-clip duration limit is declared by the project JSON", readme_en)
         self.assertIn("verify them in your own UI", readme_en)
         self.assertIn("has not verified MuseAI's duration capabilities", readme_en)
         self.assertNotIn("single generation is only about 10 seconds", readme_en)
-        self.assertIn("本工具的设计规则", shot)
+        self.assertIn("项目 JSON 的 `project.clip_limit_sec`", shot)
         self.assertIn("实际生成器的单次时长上限", shot)
         self.assertIn("本仓库不验证外部产品的时长能力", bible)
-        self.assertIn("本工具 10 秒硬上限", glossary)
-        self.assertIn("设计上限与硬校验规则", skill)
+        self.assertIn("项目 JSON 声明的单段上限", glossary)
+        self.assertIn("单段上限由项目 JSON", skill)
         self.assertIn("本仓库未核实 MuseAI 时长能力", skill)
-        self.assertIn("单段设计上限与硬校验规则", contribution)
+        self.assertIn("单段上限由项目 JSON", contribution)
         self.assertIn("实际生成器单次时长与能力请以你自己的界面实测为准", contribution)
         self.assertIn("本仓库未核实 MuseAI 时长能力", contribution)
-        self.assertNotIn("单次约 10 秒", contribution)
-        self.assertIn("单段设计上限与硬校验规则", capabilities)
+        self.assertIn("项目声明的单段上限", capabilities)
         self.assertIn("实际生成器单次时长与能力以用户界面实测为准", capabilities)
         self.assertIn("本仓库未核实 MuseAI 时长能力", capabilities)
         self.assertNotIn("MuseAI 单次约 10 秒", readme_zh)
@@ -1986,6 +2012,40 @@ class RepositoryHygieneTests(unittest.TestCase):
         front = text[4:end]
         self.assertIn("name: muse-long-video", front)
         self.assertIn("description:", front)
+
+    def test_docs_use_project_declared_limits_and_scaled_beat_cap(self):
+        stale_snippets = (
+            "min(project.clip_limit_sec, muse.max_clip_sec, 10)",
+            "max_clip_sec > 10",
+            "1–4 个动作节拍",
+            "硬限制为 ≤4",
+            "必须包含 1 到 4 个动作节拍",
+            "1–4 个有先后顺序",
+        )
+        excluded = {Path(__file__).resolve()}
+        offenders: list[str] = []
+        for path in iter_repo_text_paths():
+            if path.resolve() in excluded:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for snippet in stale_snippets:
+                if snippet in text:
+                    offenders.append(f"{path.relative_to(ROOT)}: {snippet}")
+        self.assertEqual(
+            offenders,
+            [],
+            "发现 v1.1.0 残留的固定 10 秒上限 / 固定 1–4 节拍口径：" + "；".join(offenders),
+        )
+        # 新口径必须写在关键文档里，防止回退
+        for name in (
+            "README.md",
+            "SKILL.md",
+            "references/shot-planning.md",
+            "references/glossary-troubleshooting.md",
+            "references/muse-prompt-formula.md",
+        ):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("max(4, ceil(duration_sec / 2.5))", text, name)
 
 
 if __name__ == "__main__":

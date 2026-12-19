@@ -8,7 +8,7 @@
 | 锚点（anchor） | 一个实体的锁定定义：`display_name`、`identity_block`、`lock_fields`（人物另有 `costume_block`） |
 | `identity_block` | 角色的脸型/发型等身份句，或环境/道具/风格/镜头/声音的锁定句；提示词逐字复用 |
 | `costume_block` | 人物服装的独立锁定句；与 `identity_block` 分开、逐字复用 |
-| 动作节拍（`action_beats`） | 单段内按时间顺序发生的主要动作，1–4 个 |
+| 动作节拍（`action_beats`） | 单段内按时间顺序发生的主要动作，1 到 `max(4, ceil(duration_sec / 2.5))` 个（每 10 秒 4 个、按片长向上取整） |
 | `start_state` / `end_state` | 片段首帧/末帧可核对的画面状态；连续边界下上一段 `end_state` 必须逐字等于下一段 `start_state` |
 | `handoff` | 片段结束时交给下一段的接力信息：`to`、`mode`、`carry_over`、`motion_vector`、`next_start_state` |
 | 连续边界 | `handoff.mode` 属于 `action_match` / `camera_bridge` / `eyeline_match` / `direction_match` / `prop_handoff` / `insert_cut` |
@@ -38,11 +38,11 @@
 
 | 错误路径/信息 | 原因 | 修复 |
 |---|---|---|
-| `clips[i].duration_sec`：`超过 10 秒上限` | 单段超过本工具 10 秒硬上限（本工具的设计规则，不代表外部产品时长） | 拆分片段；同步修改 `target_duration_sec` 与后续 `index`/handoff；实际生成器时长以你的界面为准 |
+| `clips[i].duration_sec`：`超过 project.clip_limit_sec=… 秒` / `超过 muse.max_clip_sec=… 秒` | 单段超过项目 JSON 声明的单段上限（工具规则，不代表外部产品时长） | 拆分片段或按实际界面能力调整项目声明；同步修改 `target_duration_sec` 与后续 `index`/handoff；实际生成器时长以你的界面为准 |
 | `project.target_duration_sec`：`目标总时长 ... 与片段时长之和 ... 不一致` | 时长加总不等于目标 | 调整片段时长或目标时长，保持一致 |
 | `muse.capabilities.<key>`：`缺少能力开关` / `workflow_mode=... 需要该能力为 true` | 能力声明缺失或与工作流模式不匹配 | 按实际界面填写 5 个布尔开关，或按 `references/capabilities.md` 降级 `workflow_mode` |
-| `muse.max_clip_sec`：`不能超过 10 秒` | 声明上限超过硬上限 | 改为 `10` 或更小 |
-| `project.clip_limit_sec`：`不能大于 muse.max_clip_sec` | 两处上限冲突 | 让 `clip_limit_sec ≤ max_clip_sec ≤ 10` |
+| `muse.max_clip_sec`：`不能超过 …` | 声明上限不合法 | 改为正数，且 `≥ project.clip_limit_sec` |
+| `project.clip_limit_sec`：`不能大于 muse.max_clip_sec` | 两处上限冲突 | 让 `clip_limit_sec ≤ max_clip_sec` |
 | `muse.aspect_ratios`：`必须包含 project.aspect_ratio` | 画幅不在支持列表 | 把项目画幅加入 `aspect_ratios`，或改项目画幅 |
 | `series_bible.identity_anchors.characters.<id>.lock_fields.<field>`：`缺少必填字段` | 锁定字段不全 | 补齐 `face_shape`/`hairstyle`/`clothing`/`voice` 等 |
 | `...identity_block`：`至少需要 12 个字符` | 锚点太短或为空 | 写具体可见特征；不要写占位词 |
@@ -58,7 +58,7 @@
 | `clips[i].handoff.mode`：`必须是字符串并且为 ... 之一` | `handoff.mode` 不是字符串（如数组/数字）或不在合法枚举内 | 改为字符串模式名（如 `action_match`、`time_jump`、`scene_cut`）；不要写数组或对象 |
 | `clips[i].handoff.mode`：`只有最后一段可以使用 'finale'` / `最后一段的 handoff.mode 必须为 'finale'` | 边界模式用错 | 非末段改用实际衔接模式；末段设为 `finale` |
 | `clips[i].handoff.to`：`必须等于下一段 ID` / `最后一段...必须为 null` | handoff 指向错误 | 按顺序修正 `to`；末段为 `null` |
-| `clips[i].action_beats`：`必须包含 1 到 4 个动作节拍` | 节拍数为 0 或超过 4 | 精简/拆分片段 |
+| `clips[i].action_beats`：`必须包含 1 到 {max_beats} 个动作节拍`（`max_beats = max(4, ceil(duration_sec / 2.5))`） | 节拍数为 0 或超过 `max_beats` | 精简/拆分片段 |
 | `clips[i].index`：`必须等于 N` | 片段编号不连续 | 按数组顺序从 1 开始重排 `index` |
 | `clips[i].id`：`与 clips[j] 重复` | 片段 ID 重复 | 使用唯一 ID |
 | `clips[i].environment` / `characters[j].ref` / `props[k].ref`：`引用了不存在...` | ID 引用错误 | 与 `identity_anchors` 中的键对齐 |

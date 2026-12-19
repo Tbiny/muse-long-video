@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -15,7 +16,6 @@ from .common import (
     ENVIRONMENT_LOCK_FIELDS,
     EXIT_STAY,
     EXIT_VISIBLE,
-    HARD_CLIP_LIMIT_SEC,
     ID_RE,
     ID_RE_TEXT,
     MODE_REQUIRED_CAPABILITY,
@@ -198,12 +198,6 @@ def validate_project(project: Any, strict: bool = False) -> ValidationReport:
         _text(c, project_obj, "logline", "project", 8)
         target_duration = _number(c, project_obj, "target_duration_sec", "project")
         clip_limit = _number(c, project_obj, "clip_limit_sec", "project")
-        if clip_limit is not None and clip_limit > HARD_CLIP_LIMIT_SEC:
-            c.err(
-                "project.clip_limit_sec",
-                f"单段上限 {fmt_num(clip_limit)} 秒超过 {HARD_CLIP_LIMIT_SEC} 秒；"
-                f"本工具按单段最多 {HARD_CLIP_LIMIT_SEC} 秒设计，必须切分",
-            )
         aspect_ratio = _text(c, project_obj, "aspect_ratio", "project", 2)
 
     # ---------- muse ----------
@@ -240,8 +234,6 @@ def validate_project(project: Any, strict: bool = False) -> ValidationReport:
                         f"workflow_mode={workflow_mode} 需要该能力为 true；若实际不具备，请按 references/capabilities.md 降级",
                     )
         max_clip = _number(c, muse, "max_clip_sec", "muse")
-        if max_clip is not None and max_clip > HARD_CLIP_LIMIT_SEC:
-            c.err("muse.max_clip_sec", f"不能超过 {HARD_CLIP_LIMIT_SEC} 秒（本工具单段设计上限）")
         if clip_limit is not None and max_clip is not None and clip_limit > max_clip:
             c.err(
                 "project.clip_limit_sec",
@@ -362,8 +354,6 @@ def validate_project(project: Any, strict: bool = False) -> ValidationReport:
                 all_durations_valid = False
             else:
                 durations.append(float(dur))
-                if dur > HARD_CLIP_LIMIT_SEC:
-                    c.err(f"{cpath}.duration_sec", f"{fmt_num(dur)} 秒超过 {HARD_CLIP_LIMIT_SEC} 秒上限；请拆成多个片段")
                 if clip_limit is not None and dur > clip_limit:
                     c.err(f"{cpath}.duration_sec", f"{fmt_num(dur)} 秒超过 project.clip_limit_sec={fmt_num(clip_limit)} 秒")
                 if max_clip is not None and dur > max_clip:
@@ -559,14 +549,15 @@ def validate_project(project: Any, strict: bool = False) -> ValidationReport:
                     if endpoint_field in prop:
                         _text(c, prop, endpoint_field, ppath, 2)
 
-            # 动作节拍
+            # 动作节拍：每 10 秒最多 4 个（至少 4 个的宽松下限，按片长向上取整）
+            max_beats = 4 if dur is None else max(4, math.ceil(dur / 2.5))
             beats = clip.get("action_beats")
             if not isinstance(beats, list):
-                c.err(f"{cpath}.action_beats", "必填数组（1-4 个动作节拍）")
-            elif not (1 <= len(beats) <= 4):
+                c.err(f"{cpath}.action_beats", f"必填数组（1-{max_beats} 个动作节拍）")
+            elif not (1 <= len(beats) <= max_beats):
                 c.err(
                     f"{cpath}.action_beats",
-                    f"必须包含 1 到 4 个动作节拍（当前 {len(beats)} 个）；10 秒片段超过 4 个节拍容易超载",
+                    f"必须包含 1 到 {max_beats} 个动作节拍（当前 {len(beats)} 个）；上限按 max(4, ceil(duration_sec / 2.5)) 计算",
                 )
             else:
                 for b, beat in enumerate(beats):

@@ -29,7 +29,7 @@
   - `first_last_frame`：能否同时提供首帧与尾帧来约束视频起止画面；
   - `extend`：能否在已有视频结尾基础上延长生成。
 - 除 `capabilities` 外的字段：
-  - `max_clip_sec`：项目声明的单段上限，必须 `≤ 10`（10 秒是本工具的单段设计上限与硬校验规则 `HARD_CLIP_LIMIT_SEC=10`，不代表 MuseAI 产品时长；实际生成器单次时长与能力以用户界面实测为准，本仓库未核实 MuseAI 时长能力）；
+  - `max_clip_sec`：项目声明的单段上限，必须为正数且不小于 `project.clip_limit_sec`（工具不设固定秒数上限，不代表 MuseAI 产品时长；实际生成器单次时长与能力以用户界面实测为准，本仓库未核实 MuseAI 时长能力）；
   - `prompt_char_budget`：视频/图片提示词的字符预算（整数，`≥ 100`），按你界面实际可输入长度填写；
   - `negative_char_budget`：负面约束字符预算（整数，`≥ 20`），超限只告警不截断；
   - `aspect_ratios`：你界面支持的画幅列表，必须包含 `project.aspect_ratio`；
@@ -108,7 +108,7 @@ python scripts/muse_long_video.py validate path/to/project.json
 python scripts/muse_long_video.py prompts path/to/project.json --out path/to/prompts
 ```
 
-- `validate` 会报 `muse.capabilities.<key>` 缺少/类型错误、`workflow_mode` 与能力不匹配、`max_clip_sec > 10`、`aspect_ratios` 不含项目画幅、预算过低等问题。
+- `validate` 会报 `muse.capabilities.<key>` 缺少/类型错误、`workflow_mode` 与能力不匹配、`project.clip_limit_sec > muse.max_clip_sec`、`aspect_ratios` 不含项目画幅、预算过低等问题。
 - `prompts.json` 的 `mode_assets` 可用来确认当前模式实际生成了哪些提示词；`warnings` 里会说明截断与预算情况。
-- **先在界面上实测，再填能力开关**：按 `assets/capability-audit.template.md` 在你自己的账号与界面上逐项记录能力与限制（账号/套餐/界面入口可脱敏、测试日期、文生/首帧/首尾帧/参考图/延长是否可用、单次最大时长、可用画幅、提示词输入字符限制、测试方法、实际结果、对应写入 `project.json` 的 `muse` 字段）。未测项保持“未测”，写入 `project.json` 时未测或不可用按 `false` 处理，**只有亲测可用才填 `true`**；`muse.max_clip_sec` 也不得超过本工具设计上限 10 秒。**实测数据由创作者填写，仓库不预填**，`assets/capability-audit.template.md` 只是空白记录表。
+- **先在界面上实测，再填能力开关**：按 `assets/capability-audit.template.md` 在你自己的账号与界面上逐项记录能力与限制（账号/套餐/界面入口可脱敏、测试日期、文生/首帧/首尾帧/参考图/延长是否可用、单次最大时长、可用画幅、提示词输入字符限制、测试方法、实际结果、对应写入 `project.json` 的 `muse` 字段）。未测项保持“未测”，写入 `project.json` 时未测或不可用按 `false` 处理，**只有亲测可用才填 `true`**。**实测数据由创作者填写，仓库不预填**，`assets/capability-audit.template.md` 只是空白记录表。
 - **用小故事试跑**：能力实测后，按 `assets/trial-run-record.template.md` 用 2–3 段小故事做端到端试跑，逐段/逐边界记录是否通过、重生成次数、遇到的限制、素材证据路径与边界并排对照，再决定是否展开正式长片。试跑记录同样**由创作者填写，仓库不预填**，示例 `examples/60s-rain-tea-house/qa-log.json` 是演示记录，不能充当你的实测证据。

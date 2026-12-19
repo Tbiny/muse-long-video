@@ -269,7 +269,7 @@ def cmd_qa_check(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="muse_long_video.py",
-        description="muse-long-video：按单段最多 10 秒设计上限的连续性长视频规划、提示词编译与 QA 校验工具（本地工具，不调用 MuseAI API；实际生成器时长以你的界面为准）。",
+        description="muse-long-video：连续性长视频规划、提示词编译与 QA 校验工具（本地工具，不调用 MuseAI API；单段上限由 project.clip_limit_sec / muse.max_clip_sec 声明，实际生成器时长以你的界面为准）。",
     )
     parser.add_argument("--version", action="version", version=f"muse-long-video {__version__}")
     sub = parser.add_subparsers(dest="command", required=True, metavar="命令")
