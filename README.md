@@ -1,5 +1,7 @@
 # muse-long-video
 
+[下载最新 ZIP](https://github.com/Tbiny/muse-long-video/releases/latest) · [快速开始](#快速开始) · [更新记录](CHANGELOG.md) · [English](README.en.md)
+
 面向 MuseAI 创作者的 **连续性长视频 Agent Skill 与本地工具集**：**单段上限由项目 JSON 的 `project.clip_limit_sec` 与 `muse.max_clip_sec` 声明（工具不设固定秒数上限）；实际生成器单次时长与能力以用户界面实测为准；本仓库未核实 MuseAI 时长能力。** 它提供一套可执行的流程，把多个短片段组织成人物、服装、场景、道具、动作与镜头都尽量连贯的长视频。
 
 > **诚实声明**：本仓库是**未在 MuseAI 实测验证生成效果（含能力与时长）**的本地规划、提示词编译与 QA 记录校验工具：**不调用 MuseAI API，不保证模型输出**，也不假设或编造 MuseAI 的具体按钮、API 或参数名。`muse.capabilities` 只是由创作者按实际界面声明、用于切换流程与提示词包结构的开关。`examples/` 中的 QA 日志是**演示记录**，不构成经实证有效的生成方案；界面能力与时长请用 `assets/capability-audit.template.md` 自行实测记录，2–3 段试跑用 `assets/trial-run-record.template.md`（实测数据由创作者填写，仓库不预填）。
@@ -48,6 +50,7 @@ muse-long-video/
 ├── SKILL.md
 ├── README.md
 ├── README.en.md
+├── CHANGELOG.md
 ├── LICENSE
 ├── CONTRIBUTING.md
 ├── .gitignore
@@ -97,7 +100,9 @@ muse-long-video/
 
 ## 快速开始
 
-要求：Python 3.10+。以下命令在仓库根目录执行（Windows、macOS、Linux 均可）。
+1. 从 [GitHub Releases](https://github.com/Tbiny/muse-long-video/releases/latest) 下载附件 `muse-long-video-1.1.2.zip`，完整解压。在同时包含 `SKILL.md`、`scripts/`、`assets/` 的目录打开终端。
+2. 需要 Python 3.10 或更新版本，无需安装第三方包。如果系统使用 `python3`（macOS / Linux）或 `py -3`（Windows），请相应替换下方的 `python`。
+3. 先运行 `python scripts/muse_long_video.py --version`，此版本应显示 `muse-long-video 1.1.2`。再按下面的步骤创建自己的项目。
 
 ```bash
 # 1. 从模板新建一个项目
@@ -115,6 +120,8 @@ python scripts/muse_long_video.py qa-init my-video/project.json
 # 5. 每生成一段后填写 my-video/qa-log.json，然后校验 final_ready
 python scripts/muse_long_video.py qa-check my-video/project.json my-video/qa-log.json
 ```
+
+刚创建的 QA 日志全是 `pending`，此时第 5 步返回 `final_ready: false` 和退出码 `4` 属于预期。想先验证完整流程，可运行[完整示例](#完整示例)中的命令。示例 QA 仅为演示，自己的项目需逐段核查素材。
 
 运行测试：
 
@@ -139,6 +146,7 @@ python -m unittest discover -s tests -v
 通用约定：
 
 - 所有命令通过 `python scripts/muse_long_video.py <子命令>` 调用；输入/输出均为 UTF-8。
+- 输出不能与本次命令的输入或另一个输出指向同一文件（包括符号链接和硬链接），即使加了 `--force` 也会在写入前拒绝并返回 `2`。请给模板、项目、提示词、QA 日志和报告各自保留独立路径。
 - 退出码：`0` 成功；`2` 输入/结构/校验错误、输出文件无法写入（含 `prompts --check` 不一致）；`3` 提示词受保护核心超预算（文件仍写出）；`4` QA 日志结构合法但 `final_ready=false`。
 
 ### init
@@ -185,7 +193,7 @@ python scripts/muse_long_video.py prompts <project.json> --out <输出目录> [-
 - 首帧/尾帧图提示词中的道具分别只使用 `state_start` / `state_end`（未填写回退 `state`）；`at_start=false` / `at_end=false` 的道具不进入对应静态帧；`time_jump` / `scene_cut` 切镜边界首帧只锁本段新起点，不继承旧场景或旧道具锚点。
 - 预算策略：`len(prompt) ≤ muse.prompt_char_budget`。超预算时按优先级整段移除弹性段落：本段声音 → 本段镜头 → 声音锁定 → 镜头锁定 → 画面风格；若受保护核心（身份锚点、每件道具的本段状态、人物进出画、首尾状态、边界交接、动作节拍、负面约束）仍超预算，**不截断核心**，输出告警并退出码 `3`（文件仍写出）。
 - `--budget N` 可临时覆盖项目预算（`N ≥ 100`），用于测试或临时适配更小的输入框。
-- `--check` 不写文件，只校验输出目录中现有 `prompts.md` / `prompts.json` 是否与当前 `project.json` 的编译结果完全一致；缺失或不一致返回 `2`。
+- `--check` 不写文件，只校验输出目录中现有 `prompts.md` / `prompts.json` 是否与当前 `project.json` 的编译结果完全一致。缺失、不可读、编码错误或内容不一致时返回 `2`。
 
 ### qa-init
 
@@ -240,26 +248,17 @@ python scripts/muse_long_video.py qa-check examples/60s-rain-tea-house/project.j
 
 展示边界 `c03->c04` 出现漂移（c04 首帧中周屿站在门边、旧信封已拆开）时如何定位、只重新编译并重生成 c04、复检 `c03->c04` 与 `c04->c05`，以及从 `final_ready: false`（退出码 4）到 `final_ready: true`（退出码 0）的过程。详见 [`examples/repair-boundary-drift/REPAIR.md`](examples/repair-boundary-drift/REPAIR.md)。
 
-## GitHub 发布命令
+## 从源码运行
 
-仓库文件已按 GitHub 根目录结构准备好（根目录即仓库）。本地未配置任何远程地址；本仓库在制作过程中**没有执行 `git push`**。发布时在 GitHub 新建空仓库 `muse-long-video`，复制页面显示的仓库 URL，然后在仓库根目录执行：
-
-```bash
-git init
-git add .
-git commit -m "feat: initial muse-long-video skill"
-git branch -M main
-git remote add origin <粘贴 GitHub 页面显示的仓库 URL>
-git push -u origin main
-```
-
-如果你已安装并登录 GitHub CLI，也可以用一条命令创建并推送（请先确认当前目录就是本仓库根目录）：
+也可用 Git 下载源码，无需自行创建或发布仓库。运行下面的命令后，按[快速开始](#快速开始)操作。
 
 ```bash
-gh repo create muse-long-video --public --source=. --remote=origin --push
+git clone https://github.com/Tbiny/muse-long-video.git
+cd muse-long-video
+python -m unittest discover -s tests -v
 ```
 
-发布前建议运行一次 `python -m unittest discover -s tests -v`；推送到 `main` 或提交 Pull Request 后，`.github/workflows/ci.yml` 会在 Python 3.10 与 3.12 上跑全部测试与示例校验。
+提交改动前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。推送到 `main` 或提交 Pull Request 后，`.github/workflows/ci.yml` 会在 Python 3.10 与 3.12 上跑全部测试与示例校验。
 
 ## 已知限制
 

@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-VERSION = "1.1.1"
+from . import __version__ as VERSION
+
 SCHEMA_VERSION = "1.0"
 
 # CLI 退出码（写入文档与测试）
@@ -203,6 +204,32 @@ def load_json(path: Path) -> Any:
 
 def dump_json(data: Any) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
+def ensure_separate_files(inputs: tuple[Path, ...], outputs: tuple[Path, ...]) -> None:
+    """在创建目录或打开输出前检查路径。resolve 处理符号链接，samefile 识别硬链接。"""
+    def resolved(path: Path) -> Path:
+        try:
+            return path.resolve()
+        except (OSError, RuntimeError) as exc:
+            raise DataError(f"无法检查文件路径 {path}（{exc}）") from exc
+
+    def same_file(a: Path, b: Path) -> bool:
+        # 先解析再检查硬链接，否则 missing/../alias 在创建 missing 前看起来不存在。
+        return a == b or (a.exists() and b.exists() and a.samefile(b))
+
+    sources = [resolved(path) for path in inputs]
+    targets = [resolved(path) for path in outputs]
+    for index, target in enumerate(outputs):
+        path = targets[index]
+        for source in sources:
+            if same_file(path, source):
+                raise DataError(f"输出不能覆盖输入文件 {source}，请更换输出路径：{target}")
+        for other in targets[:index]:
+            if same_file(path, other):
+                raise DataError(f"两个输出不能是同一个文件：{other} 和 {target}")
+            if path in other.parents or other in path.parents:
+                raise DataError(f"输出文件不能作为另一输出的父目录：{other} 和 {target}")
 
 
 def ensure_write_target(path: Path) -> None:

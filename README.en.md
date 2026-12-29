@@ -2,7 +2,7 @@
 
 An Agent Skill and local toolchain for **continuous long-form video generation**: the per-clip duration limit is declared by the project JSON (`project.clip_limit_sec` / `muse.max_clip_sec`); the tool has no fixed second limit. Actual per-generation duration and capabilities depend on your generator and account — verify them in your own UI; this repository has not verified MuseAI's duration capabilities.
 
-[中文说明](README.md) · [SKILL.md](SKILL.md)
+[Download the latest ZIP](https://github.com/Tbiny/muse-long-video/releases/latest) · [中文说明](README.md) · [SKILL.md](SKILL.md) · [Changelog](CHANGELOG.md)
 
 ## What it solves
 
@@ -22,12 +22,17 @@ An Agent Skill and local toolchain for **continuous long-form video generation**
 
 ## Quick start
 
+Download `muse-long-video-1.1.2.zip` from [Releases](https://github.com/Tbiny/muse-long-video/releases/latest) and extract the whole archive. Open a terminal in the folder containing `SKILL.md`, `scripts/` and `assets/`. Use Python 3.10 or newer. No extra packages are required. Replace `python` with `python3` or `py -3` if needed.
+
 ```bash
+python scripts/muse_long_video.py --version
 python scripts/muse_long_video.py validate examples/60s-rain-tea-house/project.json
-python scripts/muse_long_video.py prompts examples/60s-rain-tea-house/project.json --out examples/60s-rain-tea-house/prompts
+python scripts/muse_long_video.py prompts examples/60s-rain-tea-house/project.json --out examples/60s-rain-tea-house/prompts --check
 python scripts/muse_long_video.py qa-check examples/60s-rain-tea-house/project.json examples/60s-rain-tea-house/qa-log.json
 python -m unittest discover -s tests -v
 ```
+
+Start your own project with `python scripts/muse_long_video.py init my-video`. A fresh QA log is pending, so `qa-check` returns exit code 4 until review is complete. Give each input and output a separate file. The CLI rejects paths pointing to the same file, including hard links and symlinks, before writing (exit code 2), even with `--force`.
 
 ## Scope and honesty
 

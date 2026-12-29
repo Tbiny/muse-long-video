@@ -14,7 +14,8 @@
 from __future__ import annotations
 
 import argparse
-import copy
+import os
+import shlex
 import sys
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,7 @@ from muse_skill.common import (  # noqa: E402
     WORKFLOW_MODES,
     DataError,
     dump_json,
+    ensure_separate_files,
     ensure_write_target,
     fmt_num,
     is_int,
@@ -48,6 +50,11 @@ from muse_skill.validate import (  # noqa: E402
     format_validation_summary,
     validate_project,
 )
+
+
+def _command_path(path: Path) -> str:
+    """让含空格的项目路径在下一步命令中仍是一个参数。"""
+    return f'"{path}"' if os.name == "nt" else shlex.quote(str(path))
 
 
 def _print_errors(errors: list[Any], header: str) -> None:
@@ -69,13 +76,16 @@ def cmd_init(args: argparse.Namespace) -> int:
     template = load_template(template_path, "项目模板")
     if not isinstance(template, dict):
         raise DataError(f"项目模板顶层必须是 JSON 对象：{template_path}")
-    template.setdefault("project", {})
+    if not isinstance(template.get("project"), dict):
+        raise DataError(f"项目模板的 project 必须是 JSON 对象：{template_path}")
     if args.id:
         template["project"]["id"] = args.id
     if args.title:
         template["project"]["title"] = args.title
     if args.workflow_mode:
-        template.setdefault("muse", {})["workflow_mode"] = args.workflow_mode
+        if not isinstance(template.get("muse"), dict):
+            raise DataError(f"项目模板的 muse 必须是 JSON 对象：{template_path}")
+        template["muse"]["workflow_mode"] = args.workflow_mode
 
     report = validate_project(template)
     if not report.ok:
@@ -87,6 +97,7 @@ def cmd_init(args: argparse.Namespace) -> int:
         print(f"错误：目标路径已存在且不是目录：{dest}", file=sys.stderr)
         return EXIT_INVALID
     project_file = dest / "project.json"
+    ensure_separate_files((template_path,), (project_file,))
     if project_file.exists():
         if not args.force:
             print(
@@ -108,9 +119,10 @@ def cmd_init(args: argparse.Namespace) -> int:
         f"模式 {report.summary['workflow_mode']}"
     )
     print("后续步骤：")
-    print(f"  1. python scripts/muse_long_video.py validate {project_file}")
-    print(f"  2. python scripts/muse_long_video.py prompts {project_file} --out {dest / 'prompts'}")
-    print(f"  3. python scripts/muse_long_video.py qa-init {project_file}")
+    project_arg = _command_path(project_file)
+    print(f"  1. python scripts/muse_long_video.py validate {project_arg}")
+    print(f"  2. python scripts/muse_long_video.py prompts {project_arg} --out {_command_path(dest / 'prompts')}")
+    print(f"  3. python scripts/muse_long_video.py qa-init {project_arg}")
     return EXIT_OK
 
 
@@ -168,7 +180,10 @@ def cmd_prompts(args: argparse.Namespace) -> int:
             if not path.exists():
                 mismatches.append(f"缺少文件：{path}")
                 continue
-            actual = path.read_text(encoding="utf-8")
+            try:
+                actual = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as exc:
+                raise DataError(f"无法读取提示词文件 {path}，请检查路径和 UTF-8 编码（{exc}）") from exc
             if actual != expected:
                 mismatches.append(f"内容与当前 project.json 的编译结果不一致：{path}")
         if pack["over_budget_core"]:
@@ -185,6 +200,7 @@ def cmd_prompts(args: argparse.Namespace) -> int:
         print(f"提示词包与项目一致：{md_path}，{json_path}")
         return EXIT_OK
 
+    ensure_separate_files((project_path,), (md_path, json_path))
     ensure_write_target(md_path)
     ensure_write_target(json_path)
     write_text(md_path, markdown)
@@ -220,13 +236,7 @@ def cmd_qa_init(args: argparse.Namespace) -> int:
         return EXIT_INVALID
     out_path = Path(args.out) if args.out else project_path.parent / "qa-log.json"
     checklist_path = Path(args.checklist) if args.checklist else out_path.parent / "qa-checklist.md"
-    for target in (out_path, checklist_path):
-        if target.resolve() in (project_path.resolve(),):
-            print(f"错误：输出路径不能覆盖 project.json：{target}", file=sys.stderr)
-            return EXIT_INVALID
-    if out_path.resolve() == checklist_path.resolve():
-        print("错误：--out 与 --checklist 不能是同一个文件。", file=sys.stderr)
-        return EXIT_INVALID
+    ensure_separate_files((project_path,), (out_path, checklist_path))
     existing = [p for p in (out_path, checklist_path) if p.exists()]
     if existing and not args.force:
         joined = "，".join(str(p) for p in existing)
@@ -242,7 +252,7 @@ def cmd_qa_init(args: argparse.Namespace) -> int:
     print(f"已生成 QA 日志（全部 pending）：{out_path}")
     print(f"已生成 QA 检查清单：{checklist_path}")
     print(f"片段 {len(log['clips'])} 个；边界 {len(log['boundaries'])} 个；填写完成后运行：")
-    print(f"  python scripts/muse_long_video.py qa-check {project_path} {out_path}")
+    print(f"  python scripts/muse_long_video.py qa-check {_command_path(project_path)} {_command_path(out_path)}")
     return EXIT_OK
 
 
@@ -251,13 +261,7 @@ def cmd_qa_check(args: argparse.Namespace) -> int:
     qa_path = Path(args.qa_log)
     report_path = Path(args.report) if args.report else None
     if report_path is not None:
-        resolved_report = report_path.resolve()
-        if resolved_report in (project_path.resolve(), qa_path.resolve()):
-            print(
-                f"错误：--report 不能覆盖输入文件：{report_path}（与 project.json 或 qa-log.json 是同一路径）。请换一个单独的输出路径。",
-                file=sys.stderr,
-            )
-            return EXIT_INVALID
+        ensure_separate_files((project_path, qa_path), (report_path,))
     project, report = _load_and_validate(project_path)
     if project is None:
         _print_errors(report.errors, "项目校验失败，无法校验 QA 日志：")
@@ -337,6 +341,9 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_INVALID
     except BrokenPipeError:
         return EXIT_OK
+    except OSError as exc:
+        print(f"文件访问失败：{exc}", file=sys.stderr)
+        return EXIT_INVALID
 
 
 if __name__ == "__main__":

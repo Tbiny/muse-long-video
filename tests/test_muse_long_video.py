@@ -12,6 +12,7 @@ import io
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -1287,6 +1288,113 @@ class PromptsTests(unittest.TestCase):
             result = run_cli("prompts", bad_path, "--out", Path(tmp) / "p")
             self.assertEqual(result.returncode, 2)
             self.assertFalse((Path(tmp) / "p" / "prompts.md").exists())
+
+
+class FileSafetyTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name) / "带空格 项目"
+        self.folder.mkdir()
+        self.project = self.folder / "project.json"
+        self.project.write_bytes(TEMPLATE_PROJECT.read_bytes())
+
+    def assert_rejected(self, *args):
+        result = run_cli(*args)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(self.project.read_bytes(), TEMPLATE_PROJECT.read_bytes())
+        return result.stderr
+
+    def test_init_cannot_replace_its_own_template(self):
+        error = self.assert_rejected("init", self.folder, "--template", self.project, "--force", "--id", "new")
+        self.assertIn("不能覆盖输入文件", error)
+
+    def test_init_bad_template_sections_return_field_errors(self):
+        template = self.folder / "broken.json"
+        for key, value, flag, override in (("project", None, "--title", "新片"), ("muse", [], "--workflow-mode", "text_only")):
+            with self.subTest(key=key):
+                data = load(self.project)
+                data[key] = value
+                template.write_text(dump_json(data), encoding="utf-8")
+                dest = self.folder / "new"
+                error = self.assert_rejected("init", dest, "--template", template, flag, override)
+                self.assertIn(key, error)
+                self.assertFalse(dest.exists())
+
+    def test_prompts_cannot_replace_input_or_touch_other_output(self):
+        project = self.folder / "prompts.json"
+        project.write_bytes(self.project.read_bytes())
+        md = self.folder / "prompts.md"
+        md.write_bytes(b"preserve")
+        error = self.assert_rejected("prompts", project, "--out", self.folder)
+        self.assertIn("不能覆盖输入文件", error)
+        self.assertEqual(project.read_bytes(), self.project.read_bytes())
+        self.assertEqual(md.read_bytes(), b"preserve")
+
+    def test_check_handles_directories_and_invalid_utf8_without_writing(self):
+        md = self.folder / "prompts.md"
+        md.mkdir()
+        for case in ("directory", "bad encoding"):
+            with self.subTest(case=case):
+                if case == "bad encoding":
+                    md.rmdir()
+                    md.write_bytes(b"\xff")
+                error = self.assert_rejected("prompts", self.project, "--out", self.folder, "--check")
+                self.assertIn("prompts.md", error)
+                self.assertFalse((self.folder / "prompts.json").exists())
+        self.assertEqual(md.read_bytes(), b"\xff")
+
+    def test_hard_links_cannot_alias_inputs_or_output_pairs(self):
+        alias = self.folder / "alias.json"
+        try:
+            alias.hardlink_to(self.project)
+        except OSError as exc:
+            self.skipTest(f"hard links unavailable: {exc}")
+        self.assert_rejected("qa-check", self.project, QA_TEMPLATE, "--report", alias)
+        # 写入时会创建缺少的父目录。在此之前原始路径的 exists() 可能为 False。
+        missing = self.folder / "missing"
+        self.assert_rejected("qa-check", self.project, QA_TEMPLATE, "--report", missing / ".." / alias.name)
+        self.assertFalse(missing.exists())
+        self.assert_rejected("qa-init", self.project, "--out", alias, "--force")
+        self.assertFalse((self.folder / "qa-checklist.md").exists())
+        md = self.folder / "prompts.md"
+        md.write_bytes(b"preserve")
+        pack = self.folder / "prompts.json"
+        pack.hardlink_to(md)
+        self.assert_rejected("prompts", self.project, "--out", self.folder)
+        self.assert_rejected("qa-init", self.project, "--out", pack, "--checklist", md, "--force")
+        self.assertEqual(md.read_bytes(), b"preserve")
+
+    def test_qa_outputs_cannot_be_each_others_parent(self):
+        nested = self.folder / "new"
+        for log, checklist in ((nested, nested / "x"), (nested / "x", nested)):
+            self.assert_rejected("qa-init", self.project, "--out", log, "--checklist", checklist)
+            self.assertFalse(nested.exists())
+
+    def test_next_steps_quote_paths_with_spaces(self):
+        dest = self.folder / "new project"
+        init = run_cli("init", dest)
+        self.assertEqual(init.returncode, 0, init.stderr)
+        project = dest / "project.json"
+        qa = run_cli("qa-init", project)
+        self.assertEqual(qa.returncode, 0, qa.stderr)
+        for output, command, arguments in (
+            (init.stdout, "validate", [project]),
+            (init.stdout, "prompts", [project, "--out", dest / "prompts"]),
+            (init.stdout, "qa-init", [project]),
+            (qa.stdout, "qa-check", [project, dest / "qa-log.json"]),
+        ):
+            line = next(line for line in output.splitlines() if f".py {command} " in line)
+            self.assertEqual(shlex.split(line.split(f".py {command} ")[1]), list(map(str, arguments)))
+
+    def test_prompts_refuses_symlink_to_input_before_any_write(self):
+        try:
+            (self.folder / "prompts.json").symlink_to(self.project)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        self.assert_rejected("prompts", self.project, "--out", self.folder)
+        self.assertFalse((self.folder / "prompts.md").exists())
 
 
 class QaTests(unittest.TestCase):
